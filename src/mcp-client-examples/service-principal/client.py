@@ -99,6 +99,7 @@ class MCPServicePrincipalClient:
 
             # Calculate expiration time
             import time
+
             self.token_expires_at = int(time.time()) + expires_in
 
             logger.info(

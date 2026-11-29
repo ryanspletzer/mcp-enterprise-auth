@@ -109,9 +109,7 @@ class MCPPublicClientWithCreds:
 
         return code_verifier, code_challenge
 
-    def _start_callback_server(
-        self, expected_state: str, timeout: int = 300
-    ) -> Optional[str]:
+    def _start_callback_server(self, expected_state: str, timeout: int = 300) -> Optional[str]:
         """Start local HTTP server to receive OAuth callback."""
         port = int(urlparse(self.redirect_uri).port or 8080)
         server = HTTPServer(("localhost", port), OAuthCallbackHandler)
@@ -121,8 +119,7 @@ class MCPPublicClientWithCreds:
 
         # Wait for callback
         while (
-            OAuthCallbackHandler.authorization_code is None
-            and OAuthCallbackHandler.error is None
+            OAuthCallbackHandler.authorization_code is None and OAuthCallbackHandler.error is None
         ):
             server.handle_request()
 
@@ -189,9 +186,7 @@ class MCPPublicClientWithCreds:
         # Exchange code for token
         return await self._exchange_code_for_token(authorization_code, code_verifier)
 
-    async def _exchange_code_for_token(
-        self, authorization_code: str, code_verifier: str
-    ) -> str:
+    async def _exchange_code_for_token(self, authorization_code: str, code_verifier: str) -> str:
         """Exchange authorization code for access token."""
         logger.info("exchanging_code_for_token")
 

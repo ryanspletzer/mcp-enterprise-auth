@@ -271,6 +271,7 @@ if "MCP.ReadWrite.All" not in roles:
 import jwt
 from typing import Dict, Any
 
+
 def validate_v2_token(token: str, jwks_url: str, expected_audience: str) -> Dict[str, Any]:
     """Validate Entra ID v2.0 access token."""
 
@@ -292,7 +293,7 @@ def validate_v2_token(token: str, jwks_url: str, expected_audience: str) -> Dict
             "verify_signature": True,
             "verify_aud": True,
             "verify_exp": True,
-        }
+        },
     )
 
     # V2.0 specific validations

@@ -362,6 +362,7 @@ make ci-test        # Tests with coverage
 ```python
 import pytest
 
+
 @pytest.mark.unit  # or integration, security, etc.
 class TestMyFeature:
     """Test my new feature."""

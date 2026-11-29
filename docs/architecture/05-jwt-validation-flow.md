@@ -196,6 +196,7 @@ from datetime import datetime, timedelta
 from typing import Dict, Optional
 import os
 
+
 class JWTValidator:
     def __init__(self):
         self.tenant_id = os.getenv("ENTRA_TENANT_ID")
@@ -231,8 +232,8 @@ class JWTValidator:
                     "verify_iss": True,
                     "require_exp": True,
                     "require_iat": True,
-                    "leeway": 300  # 5 minutes clock skew tolerance
-                }
+                    "leeway": 300,  # 5 minutes clock skew tolerance
+                },
             )
         except ExpiredSignatureError:
             raise JWTError("Token has expired")

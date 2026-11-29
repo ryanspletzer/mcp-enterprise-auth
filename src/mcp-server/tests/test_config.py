@@ -25,8 +25,7 @@ class TestSettings:
     def test_entra_oidc_config_url_property(self, test_settings: Settings):
         """Test OIDC config URL is constructed correctly."""
         expected = (
-            "https://login.microsoftonline.com/test-tenant-id/v2.0/.well-known/"
-            "openid-configuration"
+            "https://login.microsoftonline.com/test-tenant-id/v2.0/.well-known/openid-configuration"
         )
         assert test_settings.ENTRA_OIDC_CONFIG_URL == expected
 

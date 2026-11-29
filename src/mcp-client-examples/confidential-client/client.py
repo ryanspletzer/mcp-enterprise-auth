@@ -120,7 +120,9 @@ class MCPConfidentialClient:
         logger.info("callback_server_started", port=port, timeout=timeout)
 
         # Wait for callback
-        while OAuthCallbackHandler.authorization_code is None and OAuthCallbackHandler.error is None:
+        while (
+            OAuthCallbackHandler.authorization_code is None and OAuthCallbackHandler.error is None
+        ):
             server.handle_request()
 
         if OAuthCallbackHandler.error:
@@ -187,9 +189,7 @@ class MCPConfidentialClient:
         # Exchange code for token (with client authentication)
         return await self._exchange_code_for_token(authorization_code, code_verifier)
 
-    async def _exchange_code_for_token(
-        self, authorization_code: str, code_verifier: str
-    ) -> str:
+    async def _exchange_code_for_token(self, authorization_code: str, code_verifier: str) -> str:
         """Exchange authorization code for access token with client authentication."""
         logger.info("exchanging_code_for_token", auth_method="client_secret_post")
 

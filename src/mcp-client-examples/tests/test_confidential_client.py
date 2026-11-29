@@ -197,7 +197,9 @@ async def test_refresh_access_token_with_client_auth(
         data = call_args[1]["data"]
 
         assert data["client_id"] == test_config["client_id"]
-        assert data["client_secret"] == test_config["client_secret"]  # Required for confidential clients
+        assert (
+            data["client_secret"] == test_config["client_secret"]
+        )  # Required for confidential clients
         assert data["grant_type"] == "refresh_token"
         assert data["refresh_token"] == mock_refresh_token
 

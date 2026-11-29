@@ -83,7 +83,9 @@ def test_pkce_pair_uniqueness(MCPPublicClient):
 
 @pytest.mark.asyncio
 @pytest.mark.integration
-async def test_register_with_dcr_success(test_config, mock_successful_dcr_response, MCPPublicClient):
+async def test_register_with_dcr_success(
+    test_config, mock_successful_dcr_response, MCPPublicClient
+):
     """Test successful DCR registration."""
     client = MCPPublicClient(
         mcp_server_url=test_config["mcp_server_url"],
@@ -173,7 +175,9 @@ async def test_exchange_code_for_token_success(
     """Test successful token exchange."""
     client = MCPPublicClient(mcp_server_url=test_config["mcp_server_url"])
     client.client_id = test_config["client_id"]
-    client.token_endpoint = f"https://login.microsoftonline.com/{test_config['tenant_id']}/oauth2/v2.0/token"
+    client.token_endpoint = (
+        f"https://login.microsoftonline.com/{test_config['tenant_id']}/oauth2/v2.0/token"
+    )
 
     with patch("httpx.AsyncClient") as mock_client_class:
         mock_client = AsyncMock()
@@ -212,7 +216,9 @@ async def test_exchange_code_for_token_failure(
     """Test failed token exchange."""
     client = MCPPublicClient(mcp_server_url=test_config["mcp_server_url"])
     client.client_id = test_config["client_id"]
-    client.token_endpoint = f"https://login.microsoftonline.com/{test_config['tenant_id']}/oauth2/v2.0/token"
+    client.token_endpoint = (
+        f"https://login.microsoftonline.com/{test_config['tenant_id']}/oauth2/v2.0/token"
+    )
 
     with patch("httpx.AsyncClient") as mock_client_class:
         mock_client = AsyncMock()

@@ -97,8 +97,7 @@ class TestPublicClientAuthCodePKCE:
 
         # Verify audience (can be App ID URI or client ID)
         assert claims.get("aud") in entra_config.valid_audiences, (
-            f"Expected audience in {entra_config.valid_audiences}, "
-            f"got {claims.get('aud')}"
+            f"Expected audience in {entra_config.valid_audiences}, got {claims.get('aud')}"
         )
 
         # Verify issuer contains tenant ID

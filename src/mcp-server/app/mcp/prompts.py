@@ -391,7 +391,7 @@ Please help me troubleshoot by:
 2. Suggesting specific checks to perform
 3. Providing step-by-step troubleshooting steps
 
-{f'Pay special attention to {error_focus}.' if error_focus else ''}
+{f"Pay special attention to {error_focus}." if error_focus else ""}
 
 Let's work through this systematically to identify and resolve the issue."""
 

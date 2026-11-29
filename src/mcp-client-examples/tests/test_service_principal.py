@@ -51,7 +51,9 @@ def test_client_constructs_token_endpoint(test_config, MCPServicePrincipalClient
         mcp_server_url=test_config["mcp_server_url"],
     )
 
-    expected_endpoint = f"https://login.microsoftonline.com/{test_config['tenant_id']}/oauth2/v2.0/token"
+    expected_endpoint = (
+        f"https://login.microsoftonline.com/{test_config['tenant_id']}/oauth2/v2.0/token"
+    )
     assert client.token_endpoint == expected_endpoint
 
 

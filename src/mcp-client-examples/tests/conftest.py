@@ -58,10 +58,7 @@ def load_client_module(module_name: str, client_dir: str):
 @pytest.fixture(scope="session")
 def public_client_with_client_id_module():
     """Dynamically load the public-client-with-client-id module."""
-    return load_client_module(
-        "mcp_public_client_with_creds",
-        "public-client-with-client-id"
-    )
+    return load_client_module("mcp_public_client_with_creds", "public-client-with-client-id")
 
 
 @pytest.fixture(scope="session")
@@ -79,10 +76,7 @@ def OAuthCallbackHandlerWithCreds(public_client_with_client_id_module):
 @pytest.fixture(scope="session")
 def public_client_without_client_id_module():
     """Dynamically load the public-client-without-client-id module."""
-    return load_client_module(
-        "mcp_public_client_no_creds",
-        "public-client-without-client-id"
-    )
+    return load_client_module("mcp_public_client_no_creds", "public-client-without-client-id")
 
 
 @pytest.fixture(scope="session")
@@ -100,10 +94,7 @@ def OAuthCallbackHandler(public_client_without_client_id_module):
 @pytest.fixture(scope="session")
 def confidential_client_module():
     """Dynamically load the confidential-client module."""
-    return load_client_module(
-        "mcp_confidential_client",
-        "confidential-client"
-    )
+    return load_client_module("mcp_confidential_client", "confidential-client")
 
 
 @pytest.fixture(scope="session")
@@ -115,10 +106,7 @@ def MCPConfidentialClient(confidential_client_module):
 @pytest.fixture(scope="session")
 def service_principal_module():
     """Dynamically load the service-principal module."""
-    return load_client_module(
-        "mcp_service_principal_client",
-        "service-principal"
-    )
+    return load_client_module("mcp_service_principal_client", "service-principal")
 
 
 @pytest.fixture(scope="session")
@@ -239,7 +227,9 @@ def mock_app_token_response(mock_app_token: str) -> Dict[str, Any]:
 
 
 @pytest.fixture
-def mock_dcr_response(test_config: Dict[str, str], authorization_endpoint: str, token_endpoint: str) -> Dict[str, Any]:
+def mock_dcr_response(
+    test_config: Dict[str, str], authorization_endpoint: str, token_endpoint: str
+) -> Dict[str, Any]:
     """Mock DCR registration response."""
     return {
         "client_id": test_config["client_id"],
@@ -298,7 +288,9 @@ def mock_mcp_me_response_app() -> Dict[str, Any]:
 # ============================================================================
 
 
-def create_mock_response(status_code: int, json_data: Dict[str, Any] = None, text: str = None) -> Response:
+def create_mock_response(
+    status_code: int, json_data: Dict[str, Any] = None, text: str = None
+) -> Response:
     """Create a mock httpx.Response."""
     mock_response = MagicMock(spec=Response)
     mock_response.status_code = status_code
@@ -373,7 +365,9 @@ def mock_authorization_code() -> str:
 
 
 @pytest.fixture
-def mock_callback_url(test_config: Dict[str, str], mock_authorization_code: str, state_value: str) -> str:
+def mock_callback_url(
+    test_config: Dict[str, str], mock_authorization_code: str, state_value: str
+) -> str:
     """Mock OAuth callback URL with code and state."""
     return f"{test_config['redirect_uri']}?code={mock_authorization_code}&state={state_value}"
 
@@ -381,7 +375,9 @@ def mock_callback_url(test_config: Dict[str, str], mock_authorization_code: str,
 @pytest.fixture
 def mock_error_callback_url(test_config: Dict[str, str]) -> str:
     """Mock OAuth callback URL with error."""
-    return f"{test_config['redirect_uri']}?error=access_denied&error_description=User+declined+consent"
+    return (
+        f"{test_config['redirect_uri']}?error=access_denied&error_description=User+declined+consent"
+    )
 
 
 # ============================================================================
