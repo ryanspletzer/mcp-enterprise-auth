@@ -1,6 +1,6 @@
-#!/bin/bash
+#!/usr/bin/env bash
 # Run MCP client example tests
-set -e
+set -euo pipefail
 
 # Colors
 RED='\033[0;31m'

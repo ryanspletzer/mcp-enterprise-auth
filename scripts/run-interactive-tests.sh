@@ -1,8 +1,8 @@
-#!/bin/bash
+#!/usr/bin/env bash
 # Run interactive browser-based e2e tests with Playwright
 # Opens a visible browser where user manually signs in to Entra ID
 # Requires .env file at repository root (created by Setup-EntraIdAppRegistrations.ps1)
-set -e
+set -euo pipefail
 
 # Colors
 RED='\033[0;31m'
@@ -24,7 +24,7 @@ fi
 
 # Check for .env file
 ENV_FILE="$REPO_ROOT/.env"
-if [ ! -f "$ENV_FILE" ]; then
+if [[ ! -f "$ENV_FILE" ]]; then
     echo -e "${RED}Error: .env file not found at $ENV_FILE${NC}"
     echo ""
     echo "To create the .env file, run the Entra ID setup script:"
@@ -35,9 +35,12 @@ fi
 
 # Load environment variables from .env
 echo -e "${YELLOW}Loading environment from: $ENV_FILE${NC}"
+set +u  # .env is external data; keep lenient about unset references
 set -a
+# shellcheck disable=SC1090  # path is only known at runtime
 source "$ENV_FILE"
 set +a
+set -u
 
 # Change to project directory
 cd "$REPO_ROOT/src/mcp-client-examples"

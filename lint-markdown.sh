@@ -1,8 +1,8 @@
-#!/bin/bash
+#!/usr/bin/env bash
 # Validate markdown files for linting issues
 # Requires: npm install -g markdownlint-cli
 
-set -e
+set -euo pipefail
 
 echo "Checking for markdownlint-cli..."
 if ! command -v markdownlint &> /dev/null; then
