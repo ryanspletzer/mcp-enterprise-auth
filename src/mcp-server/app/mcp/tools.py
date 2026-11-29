@@ -9,7 +9,9 @@ Example tools demonstrating MCP tool capabilities:
 - generate_uuid: Generate a UUID
 """
 
+import ast
 import math
+import operator
 import random
 import uuid
 from collections.abc import Callable
@@ -267,6 +269,105 @@ Note: This is simulated weather data for demonstration purposes."""
     )
 
 
+# --- Arithmetic evaluator for the calculate tool ---------------------------
+#
+# The expression comes straight from the MCP client, so it is never passed to
+# eval(): emptying __builtins__ does not sandbox eval, because attribute access
+# (().__class__.__base__.__subclasses__()) still reaches arbitrary objects.
+# Instead the expression is parsed and only the node types below are
+# evaluated; anything else (attributes, subscripts, names outside the tables,
+# keyword arguments, comprehensions, lambdas) is rejected.
+
+_MAX_EXPRESSION_LENGTH = 200
+# Bound ** and pow() so a short expression cannot allocate a huge integer.
+_MAX_POWER_BASE = 1_000_000
+_MAX_POWER_EXPONENT = 100
+
+
+def _bounded_pow(base: Any, exponent: Any, *modulus: Any) -> Any:
+    """pow() that refuses operands large enough to exhaust CPU or memory."""
+    if abs(exponent) > _MAX_POWER_EXPONENT or abs(base) > _MAX_POWER_BASE:
+        raise ValueError("power operands are too large")
+    return pow(base, exponent, *modulus)
+
+
+_BINARY_OPERATORS: dict[type[ast.operator], Callable[[Any, Any], Any]] = {
+    ast.Add: operator.add,
+    ast.Sub: operator.sub,
+    ast.Mult: operator.mul,
+    ast.Div: operator.truediv,
+    ast.FloorDiv: operator.floordiv,
+    ast.Mod: operator.mod,
+    ast.Pow: _bounded_pow,
+}
+
+_UNARY_OPERATORS: dict[type[ast.unaryop], Callable[[Any], Any]] = {
+    ast.UAdd: operator.pos,
+    ast.USub: operator.neg,
+}
+
+_FUNCTIONS: dict[str, Callable[..., Any]] = {
+    "abs": abs,
+    "round": round,
+    "min": min,
+    "max": max,
+    "sum": sum,
+    "pow": _bounded_pow,
+    "sqrt": math.sqrt,
+    "sin": math.sin,
+    "cos": math.cos,
+    "tan": math.tan,
+    "log": math.log,
+    "log10": math.log10,
+    "exp": math.exp,
+}
+
+_CONSTANTS: dict[str, float] = {
+    "pi": math.pi,
+    "e": math.e,
+}
+
+
+def _evaluate_node(node: ast.AST) -> Any:
+    """Evaluate one node of a parsed arithmetic expression."""
+    if isinstance(node, ast.Constant):
+        # bool is an int subclass; exclude it along with str, bytes, complex.
+        if isinstance(node.value, bool) or not isinstance(node.value, int | float):
+            raise ValueError("only numbers are allowed")
+        return node.value
+    if isinstance(node, ast.Name):
+        if node.id not in _CONSTANTS:
+            raise ValueError(f"unknown name: {node.id}")
+        return _CONSTANTS[node.id]
+    if isinstance(node, ast.BinOp):
+        binary = _BINARY_OPERATORS.get(type(node.op))
+        if binary is None:
+            raise ValueError("operator not allowed")
+        return binary(_evaluate_node(node.left), _evaluate_node(node.right))
+    if isinstance(node, ast.UnaryOp):
+        unary = _UNARY_OPERATORS.get(type(node.op))
+        if unary is None:
+            raise ValueError("operator not allowed")
+        return unary(_evaluate_node(node.operand))
+    if isinstance(node, ast.List | ast.Tuple):
+        return [_evaluate_node(element) for element in node.elts]
+    if isinstance(node, ast.Call):
+        if not isinstance(node.func, ast.Name) or node.func.id not in _FUNCTIONS:
+            raise ValueError("function not allowed")
+        if node.keywords:
+            raise ValueError("keyword arguments are not allowed")
+        return _FUNCTIONS[node.func.id](*(_evaluate_node(arg) for arg in node.args))
+    raise ValueError("expression not allowed")
+
+
+def _evaluate_expression(expression: str) -> Any:
+    """Evaluate an arithmetic expression without using eval()."""
+    if len(expression) > _MAX_EXPRESSION_LENGTH:
+        raise ValueError(f"expression is longer than {_MAX_EXPRESSION_LENGTH} characters")
+    tree = ast.parse(expression.strip(), mode="eval")
+    return _evaluate_node(tree.body)
+
+
 def calculate(arguments: dict[str, Any]) -> ToolCallResponse:
     """
     Perform a mathematical calculation.
@@ -282,27 +383,7 @@ def calculate(arguments: dict[str, Any]) -> ToolCallResponse:
         )
 
     try:
-        # Safe eval with limited scope
-        allowed_names = {
-            "abs": abs,
-            "round": round,
-            "min": min,
-            "max": max,
-            "sum": sum,
-            "pow": pow,
-            "sqrt": math.sqrt,
-            "sin": math.sin,
-            "cos": math.cos,
-            "tan": math.tan,
-            "log": math.log,
-            "log10": math.log10,
-            "exp": math.exp,
-            "pi": math.pi,
-            "e": math.e,
-        }
-
-        # Evaluate expression
-        result = eval(expression, {"__builtins__": {}}, allowed_names)
+        result = _evaluate_expression(expression)
 
         return ToolCallResponse(
             content=[
