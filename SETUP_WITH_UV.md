@@ -63,7 +63,7 @@ What this does:
 
 - Downloads all dependencies
 - Creates `.venv` directory automatically
-- Installs dev tools (pytest, black, mypy, etc.)
+- Installs dev tools (pytest, ruff, mypy, etc.)
 - Creates/updates `uv.lock` for reproducibility
 
 ### Step 4: Verify Installation
@@ -238,7 +238,7 @@ uv run <command>
 # Examples:
 uv run pytest
 uv run python app/main.py
-uv run black app
+uv run ruff format app
 uv run mypy app
 
 # Python REPL with all dependencies
@@ -395,10 +395,9 @@ Add to `.vscode/settings.json`:
   "python.defaultInterpreterPath": "${workspaceFolder}/src/mcp-server/.venv/bin/python",
   "python.testing.pytestEnabled": true,
   "python.testing.pytestPath": "${workspaceFolder}/src/mcp-server/.venv/bin/pytest",
-  "python.formatting.provider": "black",
-  "python.formatting.blackPath": "${workspaceFolder}/src/mcp-server/.venv/bin/black",
+  "[python]": { "editor.defaultFormatter": "charliermarsh.ruff" },
+  "ruff.configuration": "${workspaceFolder}/ruff.toml",
   "python.linting.enabled": true,
-  "python.linting.flake8Enabled": true,
   "python.linting.mypyEnabled": true
 }
 ```

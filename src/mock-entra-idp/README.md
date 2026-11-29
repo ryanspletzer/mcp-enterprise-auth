@@ -152,8 +152,8 @@ ENTRA_JWKS_URL=http://localhost:8001/discovery/v2.0/keys
 
 ```bash
 # Format code
-black app/ tests/
-isort app/ tests/
+ruff format app/ tests/
+ruff check app/ tests/
 
 # Type checking
 mypy app/

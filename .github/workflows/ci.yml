@@ -142,25 +142,20 @@ jobs:
       run: |
         uv sync --extra dev
 
-    - name: Run flake8
+    - name: Run ruff check
       working-directory: ./src/mcp-server
       run: |
-        uv run flake8 app tests --max-line-length=100 --show-source --statistics
+        uv run ruff check app tests
 
     - name: Run mypy
       working-directory: ./src/mcp-server
       run: |
         uv run mypy app
 
-    - name: Check formatting with black
+    - name: Check formatting with ruff
       working-directory: ./src/mcp-server
       run: |
-        uv run black --check app tests
-
-    - name: Check import sorting with isort
-      working-directory: ./src/mcp-server
-      run: |
-        uv run isort --check app tests
+        uv run ruff format --check app tests
 
   lint-mock-idp:
     name: Lint Mock IdP
@@ -185,7 +180,7 @@ jobs:
       run: |
         uv sync --extra dev
 
-    - name: Run ruff
+    - name: Run ruff check
       working-directory: ./src/mock-entra-idp
       run: |
         uv run ruff check app tests
@@ -195,15 +190,10 @@ jobs:
       run: |
         uv run mypy app
 
-    - name: Check formatting with black
+    - name: Check formatting with ruff
       working-directory: ./src/mock-entra-idp
       run: |
-        uv run black --check app tests
-
-    - name: Check import sorting with isort
-      working-directory: ./src/mock-entra-idp
-      run: |
-        uv run isort --check app tests
+        uv run ruff format --check app tests
 
   security:
     name: Security Scan
