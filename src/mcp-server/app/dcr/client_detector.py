@@ -2,6 +2,7 @@
 
 import re
 from enum import Enum
+from typing import ClassVar
 
 from app.utils.logging import get_logger
 
@@ -26,7 +27,7 @@ class ClientDetector:
     """
 
     # Redirect URI patterns for each client type
-    REDIRECT_URI_PATTERNS = {
+    REDIRECT_URI_PATTERNS: ClassVar[dict[ClientType, list[re.Pattern[str]]]] = {
         ClientType.VSCODE: [
             re.compile(r"^vscode://", re.IGNORECASE),
             re.compile(r"^vscode-insiders://", re.IGNORECASE),
@@ -45,7 +46,7 @@ class ClientDetector:
     }
 
     # User-Agent patterns for each client type
-    USER_AGENT_PATTERNS = {
+    USER_AGENT_PATTERNS: ClassVar[dict[ClientType, list[re.Pattern[str]]]] = {
         ClientType.VSCODE: [
             re.compile(r"vscode", re.IGNORECASE),
             re.compile(r"visual\s*studio\s*code", re.IGNORECASE),
@@ -67,7 +68,7 @@ class ClientDetector:
 
     # Client name patterns - each entry is a list of substrings that must ALL match
     # This data-driven approach makes adding new clients straightforward
-    CLIENT_NAME_PATTERNS: dict[ClientType, list[list[str]]] = {
+    CLIENT_NAME_PATTERNS: ClassVar[dict[ClientType, list[list[str]]]] = {
         ClientType.VSCODE: [
             ["vscode"],
             ["visual studio code"],

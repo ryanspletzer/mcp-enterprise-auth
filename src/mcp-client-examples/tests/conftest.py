@@ -182,13 +182,13 @@ def state_value() -> str:
 @pytest.fixture
 def mock_user_token() -> str:
     """Mock user access token (JWT structure not validated in clients)."""
-    return "eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.eyJhdWQiOiJhcGk6Ly9tY3Atc2VydmVyIiwiaXNzIjoiaHR0cHM6Ly9sb2dpbi5taWNyb3NvZnRvbmxpbmUuY29tL3Rlc3QtdGVuYW50L3YyLjAiLCJpYXQiOjE3MDU1MDAwMDAsImV4cCI6MTcwNTUwMzU5OSwibmJmIjoxNzA1NTAwMDAwLCJzY3AiOiJtY3AucmVhZCBtY3Aud3JpdGUiLCJuYW1lIjoiVGVzdCBVc2VyIiwidXBuIjoidGVzdEBleGFtcGxlLmNvbSIsIm9pZCI6InRlc3QtdXNlci1vaWQiLCJ0aWQiOiJ0ZXN0LXRlbmFudC1pZCIsInZlciI6IjIuMCJ9.signature"
+    return "eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.eyJhdWQiOiJhcGk6Ly9tY3Atc2VydmVyIiwiaXNzIjoiaHR0cHM6Ly9sb2dpbi5taWNyb3NvZnRvbmxpbmUuY29tL3Rlc3QtdGVuYW50L3YyLjAiLCJpYXQiOjE3MDU1MDAwMDAsImV4cCI6MTcwNTUwMzU5OSwibmJmIjoxNzA1NTAwMDAwLCJzY3AiOiJtY3AucmVhZCBtY3Aud3JpdGUiLCJuYW1lIjoiVGVzdCBVc2VyIiwidXBuIjoidGVzdEBleGFtcGxlLmNvbSIsIm9pZCI6InRlc3QtdXNlci1vaWQiLCJ0aWQiOiJ0ZXN0LXRlbmFudC1pZCIsInZlciI6IjIuMCJ9.signature"  # noqa: E501 - long JWT-like token literal
 
 
 @pytest.fixture
 def mock_app_token() -> str:
     """Mock app-only access token."""
-    return "eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.eyJhdWQiOiJhcGk6Ly9tY3Atc2VydmVyIiwiaXNzIjoiaHR0cHM6Ly9sb2dpbi5taWNyb3NvZnRvbmxpbmUuY29tL3Rlc3QtdGVuYW50L3YyLjAiLCJpYXQiOjE3MDU1MDAwMDAsImV4cCI6MTcwNTUwMzU5OSwibmJmIjoxNzA1NTAwMDAwLCJyb2xlcyI6WyJNQ1AuUmVhZC5BbGwiLCJNQ1AuUmVhZFdyaXRlLkFsbCJdLCJhcHBpZCI6InRlc3Qtc2VydmljZS1wcmluY2lwYWwtaWQiLCJpZHR5cCI6ImFwcCIsIm9pZCI6InRlc3Qtc3Atb2lkIiwidGlkIjoidGVzdC10ZW5hbnQtaWQiLCJ2ZXIiOiIyLjAifQ.signature"
+    return "eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.eyJhdWQiOiJhcGk6Ly9tY3Atc2VydmVyIiwiaXNzIjoiaHR0cHM6Ly9sb2dpbi5taWNyb3NvZnRvbmxpbmUuY29tL3Rlc3QtdGVuYW50L3YyLjAiLCJpYXQiOjE3MDU1MDAwMDAsImV4cCI6MTcwNTUwMzU5OSwibmJmIjoxNzA1NTAwMDAwLCJyb2xlcyI6WyJNQ1AuUmVhZC5BbGwiLCJNQ1AuUmVhZFdyaXRlLkFsbCJdLCJhcHBpZCI6InRlc3Qtc2VydmljZS1wcmluY2lwYWwtaWQiLCJpZHR5cCI6ImFwcCIsIm9pZCI6InRlc3Qtc3Atb2lkIiwidGlkIjoidGVzdC10ZW5hbnQtaWQiLCJ2ZXIiOiIyLjAifQ.signature"  # noqa: E501 - long JWT-like token literal
 
 
 @pytest.fixture
@@ -288,7 +288,7 @@ def mock_mcp_me_response_app() -> dict[str, Any]:
 
 
 def create_mock_response(
-    status_code: int, json_data: dict[str, Any] = None, text: str = None
+    status_code: int, json_data: dict[str, Any] | None = None, text: str | None = None
 ) -> Response:
     """Create a mock httpx.Response."""
     mock_response = MagicMock(spec=Response)

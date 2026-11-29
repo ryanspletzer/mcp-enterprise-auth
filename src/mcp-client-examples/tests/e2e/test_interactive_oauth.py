@@ -316,7 +316,7 @@ class TestTokenValidation:
         assert claims["iat"] <= current_time, "Token iat should be in the past"
 
         print("\nAll required claims validated:")
-        for claim in required_claims + ["scp"]:
+        for claim in [*required_claims, "scp"]:
             print(f"  {claim}: {claims.get(claim)}")
 
 

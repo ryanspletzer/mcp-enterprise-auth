@@ -59,9 +59,12 @@ def detect_language(block_content: str) -> str:
         return "python"
 
     # JSON
-    if (content.startswith("{") or content.startswith("[")) and ('"' in content or "'" in content):
-        if ":" in content:
-            return "json"
+    if (
+        (content.startswith("{") or content.startswith("["))
+        and ('"' in content or "'" in content)
+        and ":" in content
+    ):
+        return "json"
 
     # YAML
     if re.search(r"^\w+:\s*\n", content, re.MULTILINE) or re.search(
@@ -138,7 +141,7 @@ def fix_markdown_file(filepath: Path) -> tuple[int, int]:
     block_start_index = -1
     block_content_lines = []
 
-    for i, line in enumerate(lines):
+    for _i, line in enumerate(lines):
         if line.strip().startswith("```"):
             if not in_code_block:
                 # Opening fence

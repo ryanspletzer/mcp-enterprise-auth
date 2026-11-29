@@ -177,7 +177,7 @@ class MCPServicePrincipalClient:
             return response.json()
 
     async def call_mcp_api_json(
-        self, endpoint: str, method: str = "POST", json_data: dict = None, **kwargs
+        self, endpoint: str, method: str = "POST", json_data: dict | None = None, **kwargs
     ) -> dict:
         """
         Make authenticated call to MCP API with JSON body.

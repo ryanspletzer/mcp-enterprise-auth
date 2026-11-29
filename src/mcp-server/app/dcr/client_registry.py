@@ -82,7 +82,7 @@ class ClientRegistry:
         logger.info(
             "client_registry_initialized",
             num_clients=len(self.client_mapping),
-            client_types=[ct.value for ct in self.client_mapping.keys()],
+            client_types=[ct.value for ct in self.client_mapping],
         )
 
     def get_client_info(self, client_type: ClientType) -> dict[str, Any]:

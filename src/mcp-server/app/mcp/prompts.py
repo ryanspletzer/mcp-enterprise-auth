@@ -203,10 +203,7 @@ def greeting_prompt(arguments: dict[str, str]) -> PromptGetResponse:
     name = arguments.get("name", "there")
     time_of_day = arguments.get("time_of_day", "")
 
-    if time_of_day:
-        greeting = f"Good {time_of_day}"
-    else:
-        greeting = "Hello"
+    greeting = f"Good {time_of_day}" if time_of_day else "Hello"
 
     prompt_text = f"{greeting}, {name}! I'm the MCP server assistant. How can I help you today?"
 

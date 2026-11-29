@@ -135,7 +135,7 @@ class Settings(BaseSettings):
     DEPLOYMENT_MODE: Literal["fargate", "agentcore"] = Field(
         default="fargate", description="Deployment mode"
     )
-    MCP_SERVER_HOST: str = Field(default="0.0.0.0", description="Server host")
+    MCP_SERVER_HOST: str = Field(default="0.0.0.0", description="Server host")  # noqa: S104 - intentional: container must listen on all interfaces
     MCP_SERVER_PORT: int = Field(default=8000, description="Server port")
     MCP_SERVER_BASE_URL: str = Field(default="http://localhost:8000", description="Public base URL")
 
@@ -277,6 +277,7 @@ class Settings(BaseSettings):
                 "LOG_JWT_CLAIMS is enabled without DEBUG_MODE. "
                 "This exposes sensitive data and should NOT be used in production.",
                 UserWarning,
+                stacklevel=2,
             )
         return v
 
@@ -290,6 +291,7 @@ class Settings(BaseSettings):
             warnings.warn(
                 "DEBUG_MODE is enabled. This should NOT be used in production.",
                 UserWarning,
+                stacklevel=2,
             )
         return v
 

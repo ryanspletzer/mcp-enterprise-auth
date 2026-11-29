@@ -12,9 +12,7 @@ def is_list_item(line: str) -> bool:
     if re.match(r"^[-*+]\s", stripped):
         return True
     # Ordered list: starts with number followed by . or )
-    if re.match(r"^\d+[.)]\s", stripped):
-        return True
-    return False
+    return bool(re.match(r"^\d+[.)]\s", stripped))
 
 
 def is_blank(line: str) -> bool:

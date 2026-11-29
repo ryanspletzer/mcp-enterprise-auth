@@ -177,7 +177,7 @@ class TestSettings:
 
         # Check defaults
         assert settings.DEPLOYMENT_MODE == "fargate"
-        assert settings.MCP_SERVER_HOST == "0.0.0.0"
+        assert settings.MCP_SERVER_HOST == "0.0.0.0"  # noqa: S104 - asserts the default bind address, no socket opened
         assert settings.MCP_SERVER_PORT == 8000
         assert settings.JWT_CLOCK_SKEW_SECONDS == 300
         assert settings.JWKS_CACHE_TTL_SECONDS == 86400

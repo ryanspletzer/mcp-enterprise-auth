@@ -130,23 +130,25 @@ class TestProtectedEndpoints:
     ):
         """Test /api/me with valid user token."""
         # Mock JWT validation
-        with patch("app.auth.jwt_validator.jwt.decode") as mock_decode:
-            with patch("app.auth.jwks_cache.JWKSCache.get_key_by_kid") as mock_get_key:
-                mock_decode.return_value = user_jwt_claims
-                mock_get_key.return_value = {"kid": "test-key-id-1"}
+        with (
+            patch("app.auth.jwt_validator.jwt.decode") as mock_decode,
+            patch("app.auth.jwks_cache.JWKSCache.get_key_by_kid") as mock_get_key,
+        ):
+            mock_decode.return_value = user_jwt_claims
+            mock_get_key.return_value = {"kid": "test-key-id-1"}
 
-                response = client.get(
-                    "/api/me",
-                    headers={"Authorization": f"Bearer {valid_user_token}"},
-                )
+            response = client.get(
+                "/api/me",
+                headers={"Authorization": f"Bearer {valid_user_token}"},
+            )
 
-                # Note: This may fail without proper mocking of all validation layers
-                # In real tests, we'd use a test Entra ID or mock more comprehensively
-                if response.status_code == 200:
-                    data = response.json()
-                    assert "token_type" in data
-                    assert "identity" in data
-                    assert "permissions" in data
+            # Note: This may fail without proper mocking of all validation layers
+            # In real tests, we'd use a test Entra ID or mock more comprehensively
+            if response.status_code == 200:
+                data = response.json()
+                assert "token_type" in data
+                assert "identity" in data
+                assert "permissions" in data
 
 
 @pytest.mark.integration

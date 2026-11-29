@@ -141,17 +141,19 @@ async def test_acquire_token_sets_expiration(
         mcp_server_url=test_config["mcp_server_url"],
     )
 
-    with patch("httpx.AsyncClient") as mock_client_class:
-        with patch("time.time", return_value=1705500000):
-            mock_client = AsyncMock()
-            mock_client_class.return_value.__aenter__.return_value = mock_client
-            mock_client.post.return_value = mock_successful_app_token_response
+    with (
+        patch("httpx.AsyncClient") as mock_client_class,
+        patch("time.time", return_value=1705500000),
+    ):
+        mock_client = AsyncMock()
+        mock_client_class.return_value.__aenter__.return_value = mock_client
+        mock_client.post.return_value = mock_successful_app_token_response
 
-            await client.acquire_token()
+        await client.acquire_token()
 
-            # Verify expiration is set (current_time + expires_in)
-            expected_expiration = 1705500000 + 3599
-            assert client.token_expires_at == expected_expiration
+        # Verify expiration is set (current_time + expires_in)
+        expected_expiration = 1705500000 + 3599
+        assert client.token_expires_at == expected_expiration
 
 
 # ============================================================================
@@ -208,16 +210,18 @@ async def test_ensure_token_uses_cached_token(
     client.access_token = mock_app_token
     client.token_expires_at = current_time + 3600  # Expires in 1 hour
 
-    with patch("time.time", return_value=current_time):
-        with patch("httpx.AsyncClient") as mock_client_class:
-            mock_client = AsyncMock()
-            mock_client_class.return_value.__aenter__.return_value = mock_client
+    with (
+        patch("time.time", return_value=current_time),
+        patch("httpx.AsyncClient") as mock_client_class,
+    ):
+        mock_client = AsyncMock()
+        mock_client_class.return_value.__aenter__.return_value = mock_client
 
-            token = await client.ensure_token()
+        token = await client.ensure_token()
 
-            # Should return cached token without calling API
-            assert token == mock_app_token
-            mock_client.post.assert_not_called()
+        # Should return cached token without calling API
+        assert token == mock_app_token
+        mock_client.post.assert_not_called()
 
 
 @pytest.mark.asyncio
@@ -241,17 +245,19 @@ async def test_ensure_token_refreshes_if_expiring_soon(
     client.access_token = "old-token"
     client.token_expires_at = current_time + 240  # 4 minutes (< 5 min threshold)
 
-    with patch("time.time", return_value=current_time):
-        with patch("httpx.AsyncClient") as mock_client_class:
-            mock_client = AsyncMock()
-            mock_client_class.return_value.__aenter__.return_value = mock_client
-            mock_client.post.return_value = mock_successful_app_token_response
+    with (
+        patch("time.time", return_value=current_time),
+        patch("httpx.AsyncClient") as mock_client_class,
+    ):
+        mock_client = AsyncMock()
+        mock_client_class.return_value.__aenter__.return_value = mock_client
+        mock_client.post.return_value = mock_successful_app_token_response
 
-            token = await client.ensure_token()
+        token = await client.ensure_token()
 
-            # Should acquire new token
-            assert token == mock_app_token
-            mock_client.post.assert_called_once()
+        # Should acquire new token
+        assert token == mock_app_token
+        mock_client.post.assert_called_once()
 
 
 @pytest.mark.asyncio
@@ -275,17 +281,19 @@ async def test_ensure_token_refreshes_if_expired(
     client.access_token = "old-token"
     client.token_expires_at = current_time - 100  # Already expired
 
-    with patch("time.time", return_value=current_time):
-        with patch("httpx.AsyncClient") as mock_client_class:
-            mock_client = AsyncMock()
-            mock_client_class.return_value.__aenter__.return_value = mock_client
-            mock_client.post.return_value = mock_successful_app_token_response
+    with (
+        patch("time.time", return_value=current_time),
+        patch("httpx.AsyncClient") as mock_client_class,
+    ):
+        mock_client = AsyncMock()
+        mock_client_class.return_value.__aenter__.return_value = mock_client
+        mock_client.post.return_value = mock_successful_app_token_response
 
-            token = await client.ensure_token()
+        token = await client.ensure_token()
 
-            # Should acquire new token
-            assert token == mock_app_token
-            mock_client.post.assert_called_once()
+        # Should acquire new token
+        assert token == mock_app_token
+        mock_client.post.assert_called_once()
 
 
 # ============================================================================

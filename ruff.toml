@@ -19,6 +19,12 @@ select = [
     "RUF", # ruff-specific rules
 ]
 
+# StrEnum changes str()/format() of members, a behaviour change for APIs that
+# serialise these enums, so the (str, Enum) classes are kept as they are.
+ignore = [
+    "UP042", # (str, Enum) -> StrEnum would change str()/formatting of members
+]
+
 [lint.flake8-bugbear]
 # FastAPI's dependency-injection markers are called in argument defaults by
 # design; B008 would otherwise flag every route signature.
@@ -39,4 +45,14 @@ extend-immutable-calls = [
     "S101", # assert is expected/idiomatic in test files
     "S105", # tests use hardcoded demo credentials, not real secrets
     "S106", # same as above, for keyword-argument-passed credentials
+]
+
+"src/mcp-server/app/mcp/tools.py" = [
+    "S311", # demo MCP tools use random for mock data, not security
+]
+"src/mcp-server/app/mcp/router.py" = [
+    "S105", # flags the token_type == "user" kind comparison, not a password
+]
+"src/mock-entra-idp/app/storage/memory.py" = [
+    "S106", # seeded demo users in the mock identity provider
 ]
