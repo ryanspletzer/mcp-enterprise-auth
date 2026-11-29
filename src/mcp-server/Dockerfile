@@ -4,7 +4,7 @@
 FROM python:3.11-slim AS builder
 
 # uv is pinned to the same version CI uses (see UV_VERSION in ci.yml)
-COPY --from=ghcr.io/astral-sh/uv:0.11.32 /uv /usr/local/bin/uv
+COPY --from=ghcr.io/astral-sh/uv:0.13.10 /uv /usr/local/bin/uv
 
 # Set working directory. The venv is built here and copied to the same path
 # in the runtime stage: its scripts and pyvenv.cfg hold absolute paths.
