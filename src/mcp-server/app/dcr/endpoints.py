@@ -1,6 +1,6 @@
 """DCR (Dynamic Client Registration) emulation endpoints."""
 
-from typing import Any, Optional
+from typing import Any
 
 from fastapi import APIRouter, Depends, Header, HTTPException, Request, status
 from pydantic import BaseModel, Field
@@ -29,15 +29,13 @@ class DCRRequest(BaseModel):
     """
 
     redirect_uris: list[str] = Field(..., min_length=1, description="Redirect URIs")
-    client_name: Optional[str] = Field(None, description="Client name")
-    client_uri: Optional[str] = Field(None, description="Client URI")
-    logo_uri: Optional[str] = Field(None, description="Logo URI")
-    scope: Optional[str] = Field(None, description="Requested scope")
-    contacts: Optional[list[str]] = Field(None, description="Contact emails")
-    grant_types: Optional[list[str]] = Field(
-        default=["authorization_code"], description="Grant types"
-    )
-    response_types: Optional[list[str]] = Field(default=["code"], description="Response types")
+    client_name: str | None = Field(None, description="Client name")
+    client_uri: str | None = Field(None, description="Client URI")
+    logo_uri: str | None = Field(None, description="Logo URI")
+    scope: str | None = Field(None, description="Requested scope")
+    contacts: list[str] | None = Field(None, description="Contact emails")
+    grant_types: list[str] | None = Field(default=["authorization_code"], description="Grant types")
+    response_types: list[str] | None = Field(default=["code"], description="Response types")
 
 
 class DCRResponse(BaseModel):
@@ -58,7 +56,7 @@ class DCRResponse(BaseModel):
     scope: str
     tenant_id: str
     require_pkce: bool
-    requested_redirect_uri: Optional[str] = None
+    requested_redirect_uri: str | None = None
 
 
 @router.post(
@@ -84,7 +82,7 @@ async def register_client(
     request: Request,
     dcr_request: DCRRequest,
     settings: Settings = Depends(get_settings),
-    user_agent: Optional[str] = Header(None, alias="User-Agent"),
+    user_agent: str | None = Header(None, alias="User-Agent"),
 ) -> dict[str, Any]:
     """Register a new OAuth client (emulated).
 

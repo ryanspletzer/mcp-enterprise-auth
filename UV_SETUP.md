@@ -63,7 +63,7 @@ uv sync
 # Run commands in the uv environment
 uv run pytest              # Run tests
 uv run python app/main.py  # Run app
-uv run black app           # Format code
+uv run ruff format app     # Format code
 ```
 
 **No need to activate the virtual environment!**
@@ -160,13 +160,12 @@ uv run pytest --cov=app --cov-report=html
 # Format code
 make format
 # or
-uv run black app tests
-uv run isort app tests
+uv run ruff format app tests
 
 # Lint code
 make lint
 # or
-uv run flake8 app tests
+uv run ruff check app tests
 uv run mypy app
 
 # All CI checks

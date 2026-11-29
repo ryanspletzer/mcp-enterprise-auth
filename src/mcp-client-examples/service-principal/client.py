@@ -13,7 +13,6 @@ It uses the Client Credentials grant type for machine-to-machine communication.
 """
 
 import asyncio
-from typing import Optional
 
 import httpx
 import structlog
@@ -47,8 +46,8 @@ class MCPServicePrincipalClient:
         self.tenant_id = tenant_id
         self.mcp_server_url = mcp_server_url.rstrip("/")
         self.scope = scope
-        self.access_token: Optional[str] = None
-        self.token_expires_at: Optional[int] = None
+        self.access_token: str | None = None
+        self.token_expires_at: int | None = None
 
         # Construct Entra ID token endpoint
         authority = f"https://login.microsoftonline.com/{tenant_id}"
@@ -99,6 +98,7 @@ class MCPServicePrincipalClient:
 
             # Calculate expiration time
             import time
+
             self.token_expires_at = int(time.time()) + expires_in
 
             logger.info(
@@ -177,7 +177,7 @@ class MCPServicePrincipalClient:
             return response.json()
 
     async def call_mcp_api_json(
-        self, endpoint: str, method: str = "POST", json_data: dict = None, **kwargs
+        self, endpoint: str, method: str = "POST", json_data: dict | None = None, **kwargs
     ) -> dict:
         """
         Make authenticated call to MCP API with JSON body.

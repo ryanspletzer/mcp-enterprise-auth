@@ -97,7 +97,7 @@ async def token(
                 "error": e.error,
                 "error_description": e.error_description,
             },
-        )
+        ) from e
 
 
 async def handle_authorization_code_grant(

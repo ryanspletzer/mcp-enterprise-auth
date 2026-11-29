@@ -236,11 +236,7 @@ code_challenge = BASE64URL(SHA256(code_verifier))
 **Verification:**
 
 ```python
-def verify_code_challenge(
-    code_verifier: str,
-    code_challenge: str,
-    method: str = "S256"
-) -> bool:
+def verify_code_challenge(code_verifier: str, code_challenge: str, method: str = "S256") -> bool:
     computed = BASE64URL(SHA256(code_verifier))
     return computed == code_challenge
 ```
@@ -432,6 +428,7 @@ JWT issuer, key manager as singletons:
 ```python
 _key_manager: KeyManager | None = None
 
+
 def get_key_manager() -> KeyManager:
     global _key_manager
     if _key_manager is None:
@@ -448,8 +445,7 @@ async def endpoint(
     settings: Settings = Depends(get_settings),
     storage: StorageBackend = Depends(get_storage_dep),
     jwt_issuer: JWTIssuer = Depends(get_jwt_issuer_dep),
-):
-    ...
+): ...
 ```
 
 ### 4. Pydantic Models

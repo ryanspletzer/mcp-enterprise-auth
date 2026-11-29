@@ -20,20 +20,19 @@ class TestSettings:
     def test_entra_authority_property(self, test_settings: Settings):
         """Test ENTRA_AUTHORITY is constructed correctly."""
         expected = "https://login.microsoftonline.com/test-tenant-id"
-        assert test_settings.ENTRA_AUTHORITY == expected
+        assert expected == test_settings.ENTRA_AUTHORITY
 
     def test_entra_oidc_config_url_property(self, test_settings: Settings):
         """Test OIDC config URL is constructed correctly."""
         expected = (
-            "https://login.microsoftonline.com/test-tenant-id/v2.0/.well-known/"
-            "openid-configuration"
+            "https://login.microsoftonline.com/test-tenant-id/v2.0/.well-known/openid-configuration"
         )
-        assert test_settings.ENTRA_OIDC_CONFIG_URL == expected
+        assert expected == test_settings.ENTRA_OIDC_CONFIG_URL
 
     def test_entra_jwks_url_property(self, test_settings: Settings):
         """Test JWKS URL is constructed correctly."""
         expected = "https://login.microsoftonline.com/test-tenant-id/discovery/v2.0/keys"
-        assert test_settings.ENTRA_JWKS_URL == expected
+        assert expected == test_settings.ENTRA_JWKS_URL
 
     def test_scope_prefix_defaults_to_app_id(self, test_settings: Settings):
         """Test scope prefix defaults to MCP_SERVER_APP_ID."""
@@ -178,7 +177,7 @@ class TestSettings:
 
         # Check defaults
         assert settings.DEPLOYMENT_MODE == "fargate"
-        assert settings.MCP_SERVER_HOST == "0.0.0.0"
+        assert settings.MCP_SERVER_HOST == "0.0.0.0"  # noqa: S104 - asserts the default bind address, no socket opened
         assert settings.MCP_SERVER_PORT == 8000
         assert settings.JWT_CLOCK_SKEW_SECONDS == 300
         assert settings.JWKS_CACHE_TTL_SECONDS == 86400

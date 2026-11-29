@@ -6,7 +6,7 @@ from pathlib import Path
 
 def fix_md031(filepath: Path) -> tuple[int, bool]:
     """Fix code blocks not surrounded by blank lines. Returns (violations_fixed, modified)."""
-    with open(filepath, 'r', encoding='utf-8') as f:
+    with open(filepath, encoding="utf-8") as f:
         lines = f.readlines()
 
     new_lines = []
@@ -16,15 +16,15 @@ def fix_md031(filepath: Path) -> tuple[int, bool]:
 
     for i, line in enumerate(lines):
         # Check if line is a code fence (opening or closing)
-        is_fence = line.strip().startswith('```') or line.strip().startswith('~~~~')
+        is_fence = line.strip().startswith("```") or line.strip().startswith("~~~~")
 
         if is_fence:
             if not in_code_block:
                 # Opening fence
                 # Check if preceded by blank line (or start of file)
-                if i > 0 and new_lines and new_lines[-1].strip() != '':
+                if i > 0 and new_lines and new_lines[-1].strip() != "":
                     # Previous line is not blank, add blank line
-                    new_lines.append('\n')
+                    new_lines.append("\n")
                     violations_fixed += 1
                     modified = True
                 new_lines.append(line)
@@ -33,9 +33,9 @@ def fix_md031(filepath: Path) -> tuple[int, bool]:
                 # Closing fence
                 new_lines.append(line)
                 # Check if followed by blank line (or end of file)
-                if i + 1 < len(lines) and lines[i + 1].strip() != '':
+                if i + 1 < len(lines) and lines[i + 1].strip() != "":
                     # Next line is not blank, add blank line after this fence
-                    new_lines.append('\n')
+                    new_lines.append("\n")
                     violations_fixed += 1
                     modified = True
                 in_code_block = False
@@ -44,7 +44,7 @@ def fix_md031(filepath: Path) -> tuple[int, bool]:
 
     # Write changes if modified
     if modified:
-        with open(filepath, 'w', encoding='utf-8') as f:
+        with open(filepath, "w", encoding="utf-8") as f:
             f.writelines(new_lines)
 
     return violations_fixed, modified
@@ -55,7 +55,7 @@ def main():
     repo_root = Path(__file__).parent
 
     # Find all markdown files
-    md_files = list(repo_root.glob('**/*.md'))
+    md_files = list(repo_root.glob("**/*.md"))
 
     print(f"Found {len(md_files)} markdown files")
     print()
@@ -65,7 +65,7 @@ def main():
 
     for md_file in sorted(md_files):
         # Skip node_modules and other common directories
-        if any(part in md_file.parts for part in ['.git', 'node_modules', '.venv', 'venv']):
+        if any(part in md_file.parts for part in [".git", "node_modules", ".venv", "venv"]):
             continue
 
         violations_fixed, modified = fix_md031(md_file)
@@ -77,8 +77,10 @@ def main():
             print(f"✓ {rel_path}: Fixed {violations_fixed} MD031 violations")
 
     print()
-    print(f"Summary: Fixed {total_violations_fixed} MD031 violations across {total_files_fixed} files")
+    print(
+        f"Summary: Fixed {total_violations_fixed} MD031 violations across {total_files_fixed} files"
+    )
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     main()

@@ -384,13 +384,14 @@ def detect_client_type(request):
     else:
         return "generic"
 
+
 def get_client_id(client_type):
     mapping = {
         "vscode": os.getenv("VSCODE_CLIENT_ID"),
         "claude-desktop": os.getenv("CLAUDE_DESKTOP_CLIENT_ID"),
         "claude-code": os.getenv("CLAUDE_CODE_CLIENT_ID"),
         "chatgpt": os.getenv("CHATGPT_CLIENT_ID"),
-        "generic": os.getenv("GENERIC_CLIENT_ID")
+        "generic": os.getenv("GENERIC_CLIENT_ID"),
     }
     return mapping.get(client_type)
 ```

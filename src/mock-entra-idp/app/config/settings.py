@@ -56,7 +56,7 @@ class Settings(BaseSettings):
         description="Mock tenant ID for token claims",
     )
     MOCK_IDP_HOST: str = Field(
-        default="0.0.0.0",
+        default="0.0.0.0",  # noqa: S104 - intentional: mock IdP runs in a container
         description="Host to bind the mock IdP server",
     )
     MOCK_IDP_PORT: int = Field(

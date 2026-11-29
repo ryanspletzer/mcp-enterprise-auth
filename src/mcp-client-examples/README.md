@@ -379,6 +379,7 @@ python client.py
 ```python
 # Add to client.py
 import logging
+
 logging.basicConfig(level=logging.DEBUG)
 ```
 

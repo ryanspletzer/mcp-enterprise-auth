@@ -120,7 +120,7 @@ async def authorize(
                 error_uri += f"&state={state}"
             return RedirectResponse(error_uri, status_code=303)
 
-        raise HTTPException(status_code=400, detail=e.error_description)
+        raise HTTPException(status_code=400, detail=e.error_description) from e
 
 
 @router.post("/oauth2/v2.0/authorize/login", response_class=HTMLResponse)

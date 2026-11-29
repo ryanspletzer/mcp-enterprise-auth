@@ -299,6 +299,7 @@ async def scheduled_task():
         # Wait 1 hour
         await asyncio.sleep(3600)
 
+
 # Run in background
 asyncio.create_task(scheduled_task())
 ```

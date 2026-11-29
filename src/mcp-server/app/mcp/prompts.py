@@ -7,7 +7,7 @@ Example prompts demonstrating MCP prompt capabilities:
 - Data analysis prompts
 """
 
-from typing import Callable, Dict, List
+from collections.abc import Callable
 
 import structlog
 
@@ -25,8 +25,8 @@ class PromptRegistry:
     """Registry of available MCP prompts."""
 
     def __init__(self) -> None:
-        self._prompts: Dict[str, Prompt] = {}
-        self._handlers: Dict[str, Callable[[Dict[str, str]], PromptGetResponse]] = {}
+        self._prompts: dict[str, Prompt] = {}
+        self._handlers: dict[str, Callable[[dict[str, str]], PromptGetResponse]] = {}
         self._register_builtin_prompts()
 
     def _register_builtin_prompts(self) -> None:
@@ -161,14 +161,14 @@ class PromptRegistry:
         )
 
     def register(
-        self, prompt: Prompt, handler: Callable[[Dict[str, str]], PromptGetResponse]
+        self, prompt: Prompt, handler: Callable[[dict[str, str]], PromptGetResponse]
     ) -> None:
         """Register a prompt with its handler."""
         self._prompts[prompt.name] = prompt
         self._handlers[prompt.name] = handler
         logger.info("prompt_registered", prompt_name=prompt.name)
 
-    def list_prompts(self) -> List[Prompt]:
+    def list_prompts(self) -> list[Prompt]:
         """Get list of all available prompts."""
         return list(self._prompts.values())
 
@@ -178,7 +178,7 @@ class PromptRegistry:
             raise ValueError(f"Prompt not found: {name}")
         return self._prompts[name]
 
-    def generate_prompt(self, name: str, arguments: Dict[str, str]) -> PromptGetResponse:
+    def generate_prompt(self, name: str, arguments: dict[str, str]) -> PromptGetResponse:
         """Generate a prompt with the given arguments."""
         if name not in self._handlers:
             raise ValueError(f"Prompt not found: {name}")
@@ -198,15 +198,12 @@ class PromptRegistry:
 # ============================================================================
 
 
-def greeting_prompt(arguments: Dict[str, str]) -> PromptGetResponse:
+def greeting_prompt(arguments: dict[str, str]) -> PromptGetResponse:
     """Generate a personalized greeting prompt."""
     name = arguments.get("name", "there")
     time_of_day = arguments.get("time_of_day", "")
 
-    if time_of_day:
-        greeting = f"Good {time_of_day}"
-    else:
-        greeting = "Hello"
+    greeting = f"Good {time_of_day}" if time_of_day else "Hello"
 
     prompt_text = f"{greeting}, {name}! I'm the MCP server assistant. How can I help you today?"
 
@@ -231,7 +228,7 @@ def greeting_prompt(arguments: Dict[str, str]) -> PromptGetResponse:
     )
 
 
-def weather_query_prompt(arguments: Dict[str, str]) -> PromptGetResponse:
+def weather_query_prompt(arguments: dict[str, str]) -> PromptGetResponse:
     """Generate a weather query prompt."""
     location = arguments.get("location", "your location")
     detail_level = arguments.get("detail_level", "basic")
@@ -263,7 +260,7 @@ def weather_query_prompt(arguments: Dict[str, str]) -> PromptGetResponse:
     )
 
 
-def code_review_prompt(arguments: Dict[str, str]) -> PromptGetResponse:
+def code_review_prompt(arguments: dict[str, str]) -> PromptGetResponse:
     """Generate a code review prompt."""
     language = arguments.get("language", "")
     focus_area = arguments.get("focus_area", "all")
@@ -302,7 +299,7 @@ Provide specific, actionable feedback with examples where appropriate."""
     )
 
 
-def data_analysis_prompt(arguments: Dict[str, str]) -> PromptGetResponse:
+def data_analysis_prompt(arguments: dict[str, str]) -> PromptGetResponse:
     """Generate a data analysis prompt."""
     dataset_type = arguments.get("dataset_type", "")
     analysis_goal = arguments.get("analysis_goal", "general insights")
@@ -333,7 +330,7 @@ Present your findings in a clear, structured format."""
     )
 
 
-def summarize_prompt(arguments: Dict[str, str]) -> PromptGetResponse:
+def summarize_prompt(arguments: dict[str, str]) -> PromptGetResponse:
     """Generate a summarization prompt."""
     content_type = arguments.get("content_type", "text")
     length = arguments.get("length", "medium")
@@ -369,7 +366,7 @@ Keep the summary clear, accurate, and well-organized."""
     )
 
 
-def troubleshoot_prompt(arguments: Dict[str, str]) -> PromptGetResponse:
+def troubleshoot_prompt(arguments: dict[str, str]) -> PromptGetResponse:
     """Generate a troubleshooting prompt."""
     system = arguments.get("system", "the system")
     error_type = arguments.get("error_type", "")
@@ -391,7 +388,7 @@ Please help me troubleshoot by:
 2. Suggesting specific checks to perform
 3. Providing step-by-step troubleshooting steps
 
-{f'Pay special attention to {error_focus}.' if error_focus else ''}
+{f"Pay special attention to {error_focus}." if error_focus else ""}
 
 Let's work through this systematically to identify and resolve the issue."""
 

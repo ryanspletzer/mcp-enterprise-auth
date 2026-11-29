@@ -1,8 +1,8 @@
 """Pytest fixtures and configuration for MCP server tests."""
 
 import os
-from datetime import datetime, timedelta, timezone
-from typing import Any, Dict
+from datetime import UTC, datetime, timedelta
+from typing import Any
 from unittest.mock import AsyncMock, MagicMock
 
 import jwt
@@ -27,8 +27,8 @@ os.environ.update(
     }
 )
 
-from app.config import Settings, get_settings  # noqa: E402
-from app.main import create_app  # noqa: E402
+from app.config import Settings, get_settings
+from app.main import create_app
 
 # ============================================================================
 # Settings Fixtures
@@ -95,7 +95,7 @@ def public_key(private_key: str) -> str:
 
 
 @pytest.fixture
-def jwks_response() -> Dict[str, Any]:
+def jwks_response() -> dict[str, Any]:
     """Mock JWKS response from Entra ID."""
     return {
         "keys": [
@@ -114,9 +114,9 @@ def jwks_response() -> Dict[str, Any]:
 
 
 @pytest.fixture
-def user_jwt_claims(test_settings: Settings) -> Dict[str, Any]:
+def user_jwt_claims(test_settings: Settings) -> dict[str, Any]:
     """User (delegated) JWT claims."""
-    now = datetime.now(timezone.utc)
+    now = datetime.now(UTC)
     return {
         "aud": test_settings.MCP_SERVER_APP_ID,
         "iss": f"{test_settings.ENTRA_AUTHORITY}/v2.0",
@@ -136,9 +136,9 @@ def user_jwt_claims(test_settings: Settings) -> Dict[str, Any]:
 
 
 @pytest.fixture
-def app_only_jwt_claims(test_settings: Settings) -> Dict[str, Any]:
+def app_only_jwt_claims(test_settings: Settings) -> dict[str, Any]:
     """App-only (service principal) JWT claims."""
-    now = datetime.now(timezone.utc)
+    now = datetime.now(UTC)
     return {
         "aud": test_settings.MCP_SERVER_APP_ID,
         "iss": f"{test_settings.ENTRA_AUTHORITY}/v2.0",
@@ -158,10 +158,10 @@ def app_only_jwt_claims(test_settings: Settings) -> Dict[str, Any]:
 
 
 @pytest.fixture
-def expired_jwt_claims(user_jwt_claims: Dict[str, Any]) -> Dict[str, Any]:
+def expired_jwt_claims(user_jwt_claims: dict[str, Any]) -> dict[str, Any]:
     """Expired JWT claims."""
     expired = user_jwt_claims.copy()
-    now = datetime.now(timezone.utc)
+    now = datetime.now(UTC)
     expired["exp"] = int((now - timedelta(hours=1)).timestamp())
     expired["iat"] = int((now - timedelta(hours=2)).timestamp())
     return expired
@@ -172,7 +172,7 @@ def create_jwt_token(private_key: str):
     """Factory fixture to create JWT tokens."""
 
     def _create_token(
-        claims: Dict[str, Any], kid: str = "test-key-id-1", algorithm: str = "RS256"
+        claims: dict[str, Any], kid: str = "test-key-id-1", algorithm: str = "RS256"
     ) -> str:
         """Create a signed JWT token.
 
@@ -191,19 +191,19 @@ def create_jwt_token(private_key: str):
 
 
 @pytest.fixture
-def valid_user_token(user_jwt_claims: Dict[str, Any], create_jwt_token) -> str:
+def valid_user_token(user_jwt_claims: dict[str, Any], create_jwt_token) -> str:
     """Valid user JWT token."""
     return create_jwt_token(user_jwt_claims)
 
 
 @pytest.fixture
-def valid_app_token(app_only_jwt_claims: Dict[str, Any], create_jwt_token) -> str:
+def valid_app_token(app_only_jwt_claims: dict[str, Any], create_jwt_token) -> str:
     """Valid app-only JWT token."""
     return create_jwt_token(app_only_jwt_claims)
 
 
 @pytest.fixture
-def expired_token(expired_jwt_claims: Dict[str, Any], create_jwt_token) -> str:
+def expired_token(expired_jwt_claims: dict[str, Any], create_jwt_token) -> str:
     """Expired JWT token."""
     return create_jwt_token(expired_jwt_claims)
 
@@ -262,13 +262,13 @@ async def async_client():
 
 
 @pytest.fixture
-def auth_headers(valid_user_token: str) -> Dict[str, str]:
+def auth_headers(valid_user_token: str) -> dict[str, str]:
     """Authorization headers with valid user token."""
     return {"Authorization": f"Bearer {valid_user_token}"}
 
 
 @pytest.fixture
-def app_auth_headers(valid_app_token: str) -> Dict[str, str]:
+def app_auth_headers(valid_app_token: str) -> dict[str, str]:
     """Authorization headers with valid app token."""
     return {"Authorization": f"Bearer {valid_app_token}"}
 
@@ -279,7 +279,7 @@ def app_auth_headers(valid_app_token: str) -> Dict[str, str]:
 
 
 @pytest.fixture
-def vscode_dcr_request() -> Dict[str, Any]:
+def vscode_dcr_request() -> dict[str, Any]:
     """VS Code DCR request."""
     return {
         "redirect_uris": ["vscode://mcp-auth/callback"],
@@ -290,7 +290,7 @@ def vscode_dcr_request() -> Dict[str, Any]:
 
 
 @pytest.fixture
-def claude_code_dcr_request() -> Dict[str, Any]:
+def claude_code_dcr_request() -> dict[str, Any]:
     """Claude Code DCR request."""
     return {
         "redirect_uris": ["http://localhost:8080/callback"],
@@ -301,13 +301,13 @@ def claude_code_dcr_request() -> Dict[str, Any]:
 
 
 @pytest.fixture
-def vscode_user_agent() -> Dict[str, str]:
+def vscode_user_agent() -> dict[str, str]:
     """VS Code User-Agent header."""
     return {"User-Agent": "VSCode-MCP/1.0"}
 
 
 @pytest.fixture
-def claude_code_user_agent() -> Dict[str, str]:
+def claude_code_user_agent() -> dict[str, str]:
     """Claude Code User-Agent header."""
     return {"User-Agent": "Claude-CLI/1.0"}
 
@@ -318,7 +318,7 @@ def claude_code_user_agent() -> Dict[str, str]:
 
 
 @pytest.fixture
-def mock_jwks_cache(public_key: str, jwks_response: Dict[str, Any]):
+def mock_jwks_cache(public_key: str, jwks_response: dict[str, Any]):
     """Mock JWKS cache."""
     from unittest.mock import AsyncMock
 
@@ -342,13 +342,13 @@ def invalid_token() -> str:
 
 
 @pytest.fixture
-def token_without_kid(user_jwt_claims: Dict[str, Any], private_key: str) -> str:
+def token_without_kid(user_jwt_claims: dict[str, Any], private_key: str) -> str:
     """JWT token without kid header."""
     return jwt.encode(user_jwt_claims, private_key, algorithm="RS256")
 
 
 @pytest.fixture
-def token_wrong_issuer(user_jwt_claims: Dict[str, Any], create_jwt_token) -> str:
+def token_wrong_issuer(user_jwt_claims: dict[str, Any], create_jwt_token) -> str:
     """JWT token with wrong issuer."""
     claims = user_jwt_claims.copy()
     claims["iss"] = "https://wrong-issuer.com"
@@ -356,7 +356,7 @@ def token_wrong_issuer(user_jwt_claims: Dict[str, Any], create_jwt_token) -> str
 
 
 @pytest.fixture
-def token_wrong_audience(user_jwt_claims: Dict[str, Any], create_jwt_token) -> str:
+def token_wrong_audience(user_jwt_claims: dict[str, Any], create_jwt_token) -> str:
     """JWT token with wrong audience."""
     claims = user_jwt_claims.copy()
     claims["aud"] = "wrong-audience"
@@ -364,7 +364,7 @@ def token_wrong_audience(user_jwt_claims: Dict[str, Any], create_jwt_token) -> s
 
 
 @pytest.fixture
-def token_missing_scope(user_jwt_claims: Dict[str, Any], create_jwt_token) -> str:
+def token_missing_scope(user_jwt_claims: dict[str, Any], create_jwt_token) -> str:
     """User token with insufficient scope."""
     claims = user_jwt_claims.copy()
     claims["scp"] = "other.scope"
@@ -372,7 +372,7 @@ def token_missing_scope(user_jwt_claims: Dict[str, Any], create_jwt_token) -> st
 
 
 @pytest.fixture
-def token_missing_role(app_only_jwt_claims: Dict[str, Any], create_jwt_token) -> str:
+def token_missing_role(app_only_jwt_claims: dict[str, Any], create_jwt_token) -> str:
     """App-only token with insufficient role."""
     claims = app_only_jwt_claims.copy()
     claims["roles"] = ["Other.Role"]

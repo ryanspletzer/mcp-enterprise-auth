@@ -181,10 +181,7 @@ clients should fall back to configured defaults:
 def get_auth_config(mcp_server_url: str, default_config: dict) -> dict:
     """Discover auth config with fallback to defaults."""
     try:
-        response = httpx.get(
-            f"{mcp_server_url}/.well-known/oauth-protected-resource",
-            timeout=5.0
-        )
+        response = httpx.get(f"{mcp_server_url}/.well-known/oauth-protected-resource", timeout=5.0)
         if response.status_code == 200:
             return response.json()
     except Exception:

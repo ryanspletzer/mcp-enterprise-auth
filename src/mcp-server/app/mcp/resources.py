@@ -7,8 +7,6 @@ Example resources demonstrating MCP resource capabilities:
 - Data files (JSON, CSV)
 """
 
-from typing import Dict, List
-
 import structlog
 
 from .models import Resource, ResourceContent, ResourceReadResponse
@@ -25,8 +23,8 @@ class ResourceRegistry:
     """Registry of available MCP resources."""
 
     def __init__(self) -> None:
-        self._resources: Dict[str, Resource] = {}
-        self._content: Dict[str, str] = {}
+        self._resources: dict[str, Resource] = {}
+        self._content: dict[str, str] = {}
         self._register_builtin_resources()
 
     def _register_builtin_resources(self) -> None:
@@ -238,7 +236,7 @@ Access server documentation and configuration through MCP resources.
         self._content[resource.uri] = content
         logger.info("resource_registered", resource_uri=resource.uri)
 
-    def list_resources(self) -> List[Resource]:
+    def list_resources(self) -> list[Resource]:
         """Get list of all available resources."""
         return list(self._resources.values())
 

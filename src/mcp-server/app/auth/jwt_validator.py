@@ -1,7 +1,7 @@
 """JWT validation with comprehensive security checks."""
 
 import secrets
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from typing import Any
 
 import jwt
@@ -121,14 +121,14 @@ class JWTValidator:
             ) as e:
                 logger.warning("jwt_claims_error", kid=kid, error=str(e))
                 raise TokenInvalidError(
-                    f"JWT claims validation failed: {str(e)}",
+                    f"JWT claims validation failed: {e!s}",
                     details={"kid": kid},
                 ) from e
 
             except jwt.PyJWTError as e:
                 logger.warning("jwt_validation_error", kid=kid, error=str(e))
                 raise TokenInvalidError(
-                    f"JWT validation failed: {str(e)}",
+                    f"JWT validation failed: {e!s}",
                     details={"kid": kid},
                 ) from e
 
@@ -158,7 +158,7 @@ class JWTValidator:
 
         except Exception as e:
             logger.error("jwt_validation_unexpected_error", error=str(e), exc_info=True)
-            raise TokenInvalidError(f"Unexpected error during JWT validation: {str(e)}") from e
+            raise TokenInvalidError(f"Unexpected error during JWT validation: {e!s}") from e
 
     def _validate_temporal_claims(self, claims: dict[str, Any]) -> None:
         """Validate temporal claims (exp, nbf, iat).
@@ -169,13 +169,13 @@ class JWTValidator:
         Raises:
             TokenInvalidError: If temporal validation fails
         """
-        now = datetime.now(timezone.utc)
+        now = datetime.now(UTC)
         leeway = timedelta(seconds=self.clock_skew)
 
         # Validate exp (already done by PyJWT, but double-check)
         exp = claims.get("exp")
         if exp:
-            exp_time = datetime.fromtimestamp(exp, tz=timezone.utc)
+            exp_time = datetime.fromtimestamp(exp, tz=UTC)
             if exp_time + leeway < now:
                 raise TokenInvalidError(
                     "Token has expired",
@@ -185,7 +185,7 @@ class JWTValidator:
         # Validate nbf (not before)
         nbf = claims.get("nbf")
         if nbf:
-            nbf_time = datetime.fromtimestamp(nbf, tz=timezone.utc)
+            nbf_time = datetime.fromtimestamp(nbf, tz=UTC)
             if nbf_time - leeway > now:
                 raise TokenInvalidError(
                     "Token not yet valid (nbf)",
@@ -195,7 +195,7 @@ class JWTValidator:
         # Validate iat (issued at) - ensure not too old and not in future
         iat = claims.get("iat")
         if iat:
-            iat_time = datetime.fromtimestamp(iat, tz=timezone.utc)
+            iat_time = datetime.fromtimestamp(iat, tz=UTC)
             # Token should not be issued in the future
             if iat_time - leeway > now:
                 raise TokenInvalidError(

@@ -9,15 +9,14 @@ import hashlib
 import os
 import secrets
 import threading
+from collections.abc import Generator
 from dataclasses import dataclass
-from http.server import HTTPServer, BaseHTTPRequestHandler
-from typing import Generator
+from http.server import BaseHTTPRequestHandler, HTTPServer
 from urllib.parse import parse_qs, urlencode, urlparse
 
 import httpx
 import pytest
 from playwright.sync_api import Browser, BrowserContext, Page, sync_playwright
-
 
 # =============================================================================
 # Callback Server for OAuth Redirects
@@ -46,8 +45,7 @@ class OAuthCallbackHandler(BaseHTTPRequestHandler):
 
             # Flatten single-value lists for easier access
             OAuthCallbackHandler.captured_params = {
-                k: v[0] if len(v) == 1 else v
-                for k, v in raw_params.items()
+                k: v[0] if len(v) == 1 else v for k, v in raw_params.items()
             }
 
         # Send success response
@@ -238,9 +236,7 @@ def entra_config() -> EntraConfig:
         confidential_client_id=get_required_env("CONFIDENTIAL_CLIENT_ID"),
         confidential_client_secret=get_required_env("CONFIDENTIAL_CLIENT_SECRET"),
         service_principal_client_id=get_required_env("SERVICE_PRINCIPAL_CLIENT_ID"),
-        service_principal_client_secret=get_required_env(
-            "SERVICE_PRINCIPAL_CLIENT_SECRET"
-        ),
+        service_principal_client_secret=get_required_env("SERVICE_PRINCIPAL_CLIENT_SECRET"),
     )
 
 
@@ -375,9 +371,7 @@ def exchange_code_for_token(entra_config: EntraConfig):
 
             if response.status_code != 200:
                 error_detail = response.json() if response.content else {}
-                raise ValueError(
-                    f"Token exchange failed: {response.status_code} - {error_detail}"
-                )
+                raise ValueError(f"Token exchange failed: {response.status_code} - {error_detail}")
 
             token_data = response.json()
             return TokenResult(

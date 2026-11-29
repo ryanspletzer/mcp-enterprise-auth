@@ -100,17 +100,15 @@ clean: ## Clean up generated files
 clean-all: clean ## Clean everything including uv cache
 	uv cache clean
 
-lint: check-uv ## Run linters (flake8, mypy)
-	uv run flake8 app tests --max-line-length=100
+lint: check-uv ## Run linters (ruff, mypy)
+	uv run ruff check app tests
 	uv run mypy app
 
-format: check-uv ## Format code with black and isort
-	uv run black app tests
-	uv run isort app tests
+format: check-uv ## Format code with ruff
+	uv run ruff format app tests
 
 format-check: check-uv ## Check if code is formatted correctly
-	uv run black --check app tests
-	uv run isort --check app tests
+	uv run ruff format --check app tests
 
 typecheck: check-uv ## Run type checking with mypy
 	uv run mypy app
@@ -135,12 +133,11 @@ ci-test: clean check-uv ## Run tests for CI/CD
 	uv run pytest --junitxml=junit/test-results.xml --cov=app --cov-report=xml --cov-report=html
 
 ci-lint: check-uv ## Run linters for CI/CD
-	uv run flake8 app tests --max-line-length=100 --format=default
+	uv run ruff check app tests
 	uv run mypy app
 
 ci-format-check: check-uv ## Check formatting for CI/CD
-	uv run black --check app tests
-	uv run isort --check app tests
+	uv run ruff format --check app tests
 
 ci: clean ci-lint ci-format-check ci-test ## Run all CI checks
 

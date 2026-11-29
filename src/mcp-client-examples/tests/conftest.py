@@ -15,12 +15,11 @@ import secrets
 import sys
 from base64 import urlsafe_b64encode
 from pathlib import Path
-from typing import Any, Dict
+from typing import Any
 from unittest.mock import MagicMock
 
 import pytest
 from httpx import Response
-
 
 # ============================================================================
 # Dynamic Module Loading Helpers
@@ -58,10 +57,7 @@ def load_client_module(module_name: str, client_dir: str):
 @pytest.fixture(scope="session")
 def public_client_with_client_id_module():
     """Dynamically load the public-client-with-client-id module."""
-    return load_client_module(
-        "mcp_public_client_with_creds",
-        "public-client-with-client-id"
-    )
+    return load_client_module("mcp_public_client_with_creds", "public-client-with-client-id")
 
 
 @pytest.fixture(scope="session")
@@ -79,10 +75,7 @@ def OAuthCallbackHandlerWithCreds(public_client_with_client_id_module):
 @pytest.fixture(scope="session")
 def public_client_without_client_id_module():
     """Dynamically load the public-client-without-client-id module."""
-    return load_client_module(
-        "mcp_public_client_no_creds",
-        "public-client-without-client-id"
-    )
+    return load_client_module("mcp_public_client_no_creds", "public-client-without-client-id")
 
 
 @pytest.fixture(scope="session")
@@ -100,10 +93,7 @@ def OAuthCallbackHandler(public_client_without_client_id_module):
 @pytest.fixture(scope="session")
 def confidential_client_module():
     """Dynamically load the confidential-client module."""
-    return load_client_module(
-        "mcp_confidential_client",
-        "confidential-client"
-    )
+    return load_client_module("mcp_confidential_client", "confidential-client")
 
 
 @pytest.fixture(scope="session")
@@ -115,10 +105,7 @@ def MCPConfidentialClient(confidential_client_module):
 @pytest.fixture(scope="session")
 def service_principal_module():
     """Dynamically load the service-principal module."""
-    return load_client_module(
-        "mcp_service_principal_client",
-        "service-principal"
-    )
+    return load_client_module("mcp_service_principal_client", "service-principal")
 
 
 @pytest.fixture(scope="session")
@@ -133,7 +120,7 @@ def MCPServicePrincipalClient(service_principal_module):
 
 
 @pytest.fixture
-def test_config() -> Dict[str, str]:
+def test_config() -> dict[str, str]:
     """Test configuration for all clients."""
     return {
         "client_id": "test-client-id-12345",
@@ -146,7 +133,7 @@ def test_config() -> Dict[str, str]:
 
 
 @pytest.fixture
-def authority(test_config: Dict[str, str]) -> str:
+def authority(test_config: dict[str, str]) -> str:
     """Entra ID authority URL."""
     return f"https://login.microsoftonline.com/{test_config['tenant_id']}"
 
@@ -195,13 +182,13 @@ def state_value() -> str:
 @pytest.fixture
 def mock_user_token() -> str:
     """Mock user access token (JWT structure not validated in clients)."""
-    return "eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.eyJhdWQiOiJhcGk6Ly9tY3Atc2VydmVyIiwiaXNzIjoiaHR0cHM6Ly9sb2dpbi5taWNyb3NvZnRvbmxpbmUuY29tL3Rlc3QtdGVuYW50L3YyLjAiLCJpYXQiOjE3MDU1MDAwMDAsImV4cCI6MTcwNTUwMzU5OSwibmJmIjoxNzA1NTAwMDAwLCJzY3AiOiJtY3AucmVhZCBtY3Aud3JpdGUiLCJuYW1lIjoiVGVzdCBVc2VyIiwidXBuIjoidGVzdEBleGFtcGxlLmNvbSIsIm9pZCI6InRlc3QtdXNlci1vaWQiLCJ0aWQiOiJ0ZXN0LXRlbmFudC1pZCIsInZlciI6IjIuMCJ9.signature"
+    return "eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.eyJhdWQiOiJhcGk6Ly9tY3Atc2VydmVyIiwiaXNzIjoiaHR0cHM6Ly9sb2dpbi5taWNyb3NvZnRvbmxpbmUuY29tL3Rlc3QtdGVuYW50L3YyLjAiLCJpYXQiOjE3MDU1MDAwMDAsImV4cCI6MTcwNTUwMzU5OSwibmJmIjoxNzA1NTAwMDAwLCJzY3AiOiJtY3AucmVhZCBtY3Aud3JpdGUiLCJuYW1lIjoiVGVzdCBVc2VyIiwidXBuIjoidGVzdEBleGFtcGxlLmNvbSIsIm9pZCI6InRlc3QtdXNlci1vaWQiLCJ0aWQiOiJ0ZXN0LXRlbmFudC1pZCIsInZlciI6IjIuMCJ9.signature"  # noqa: E501 - long JWT-like token literal
 
 
 @pytest.fixture
 def mock_app_token() -> str:
     """Mock app-only access token."""
-    return "eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.eyJhdWQiOiJhcGk6Ly9tY3Atc2VydmVyIiwiaXNzIjoiaHR0cHM6Ly9sb2dpbi5taWNyb3NvZnRvbmxpbmUuY29tL3Rlc3QtdGVuYW50L3YyLjAiLCJpYXQiOjE3MDU1MDAwMDAsImV4cCI6MTcwNTUwMzU5OSwibmJmIjoxNzA1NTAwMDAwLCJyb2xlcyI6WyJNQ1AuUmVhZC5BbGwiLCJNQ1AuUmVhZFdyaXRlLkFsbCJdLCJhcHBpZCI6InRlc3Qtc2VydmljZS1wcmluY2lwYWwtaWQiLCJpZHR5cCI6ImFwcCIsIm9pZCI6InRlc3Qtc3Atb2lkIiwidGlkIjoidGVzdC10ZW5hbnQtaWQiLCJ2ZXIiOiIyLjAifQ.signature"
+    return "eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.eyJhdWQiOiJhcGk6Ly9tY3Atc2VydmVyIiwiaXNzIjoiaHR0cHM6Ly9sb2dpbi5taWNyb3NvZnRvbmxpbmUuY29tL3Rlc3QtdGVuYW50L3YyLjAiLCJpYXQiOjE3MDU1MDAwMDAsImV4cCI6MTcwNTUwMzU5OSwibmJmIjoxNzA1NTAwMDAwLCJyb2xlcyI6WyJNQ1AuUmVhZC5BbGwiLCJNQ1AuUmVhZFdyaXRlLkFsbCJdLCJhcHBpZCI6InRlc3Qtc2VydmljZS1wcmluY2lwYWwtaWQiLCJpZHR5cCI6ImFwcCIsIm9pZCI6InRlc3Qtc3Atb2lkIiwidGlkIjoidGVzdC10ZW5hbnQtaWQiLCJ2ZXIiOiIyLjAifQ.signature"  # noqa: E501 - long JWT-like token literal
 
 
 @pytest.fixture
@@ -216,7 +203,7 @@ def mock_refresh_token() -> str:
 
 
 @pytest.fixture
-def mock_token_response(mock_user_token: str, mock_refresh_token: str) -> Dict[str, Any]:
+def mock_token_response(mock_user_token: str, mock_refresh_token: str) -> dict[str, Any]:
     """Mock token response from Entra ID."""
     return {
         "access_token": mock_user_token,
@@ -228,7 +215,7 @@ def mock_token_response(mock_user_token: str, mock_refresh_token: str) -> Dict[s
 
 
 @pytest.fixture
-def mock_app_token_response(mock_app_token: str) -> Dict[str, Any]:
+def mock_app_token_response(mock_app_token: str) -> dict[str, Any]:
     """Mock app-only token response (no refresh token)."""
     return {
         "access_token": mock_app_token,
@@ -239,7 +226,9 @@ def mock_app_token_response(mock_app_token: str) -> Dict[str, Any]:
 
 
 @pytest.fixture
-def mock_dcr_response(test_config: Dict[str, str], authorization_endpoint: str, token_endpoint: str) -> Dict[str, Any]:
+def mock_dcr_response(
+    test_config: dict[str, str], authorization_endpoint: str, token_endpoint: str
+) -> dict[str, Any]:
     """Mock DCR registration response."""
     return {
         "client_id": test_config["client_id"],
@@ -255,13 +244,13 @@ def mock_dcr_response(test_config: Dict[str, str], authorization_endpoint: str, 
 
 
 @pytest.fixture
-def mock_mcp_health_response() -> Dict[str, str]:
+def mock_mcp_health_response() -> dict[str, str]:
     """Mock MCP /health endpoint response."""
     return {"status": "healthy"}
 
 
 @pytest.fixture
-def mock_mcp_me_response_user() -> Dict[str, Any]:
+def mock_mcp_me_response_user() -> dict[str, Any]:
     """Mock MCP /api/me endpoint response for user token."""
     return {
         "token_type": "user",
@@ -278,7 +267,7 @@ def mock_mcp_me_response_user() -> Dict[str, Any]:
 
 
 @pytest.fixture
-def mock_mcp_me_response_app() -> Dict[str, Any]:
+def mock_mcp_me_response_app() -> dict[str, Any]:
     """Mock MCP /api/me endpoint response for app token."""
     return {
         "token_type": "app_only",
@@ -298,7 +287,9 @@ def mock_mcp_me_response_app() -> Dict[str, Any]:
 # ============================================================================
 
 
-def create_mock_response(status_code: int, json_data: Dict[str, Any] = None, text: str = None) -> Response:
+def create_mock_response(
+    status_code: int, json_data: dict[str, Any] | None = None, text: str | None = None
+) -> Response:
     """Create a mock httpx.Response."""
     mock_response = MagicMock(spec=Response)
     mock_response.status_code = status_code
@@ -308,19 +299,19 @@ def create_mock_response(status_code: int, json_data: Dict[str, Any] = None, tex
 
 
 @pytest.fixture
-def mock_successful_token_response(mock_token_response: Dict[str, Any]) -> Response:
+def mock_successful_token_response(mock_token_response: dict[str, Any]) -> Response:
     """Mock successful token exchange response."""
     return create_mock_response(200, mock_token_response)
 
 
 @pytest.fixture
-def mock_successful_app_token_response(mock_app_token_response: Dict[str, Any]) -> Response:
+def mock_successful_app_token_response(mock_app_token_response: dict[str, Any]) -> Response:
     """Mock successful app-only token response."""
     return create_mock_response(200, mock_app_token_response)
 
 
 @pytest.fixture
-def mock_successful_dcr_response(mock_dcr_response: Dict[str, Any]) -> Response:
+def mock_successful_dcr_response(mock_dcr_response: dict[str, Any]) -> Response:
     """Mock successful DCR registration response."""
     return create_mock_response(200, mock_dcr_response)
 
@@ -338,19 +329,19 @@ def mock_failed_token_response() -> Response:
 
 
 @pytest.fixture
-def mock_successful_health_response(mock_mcp_health_response: Dict[str, str]) -> Response:
+def mock_successful_health_response(mock_mcp_health_response: dict[str, str]) -> Response:
     """Mock successful MCP health check response."""
     return create_mock_response(200, mock_mcp_health_response)
 
 
 @pytest.fixture
-def mock_successful_me_response_user(mock_mcp_me_response_user: Dict[str, Any]) -> Response:
+def mock_successful_me_response_user(mock_mcp_me_response_user: dict[str, Any]) -> Response:
     """Mock successful MCP /api/me response for user."""
     return create_mock_response(200, mock_mcp_me_response_user)
 
 
 @pytest.fixture
-def mock_successful_me_response_app(mock_mcp_me_response_app: Dict[str, Any]) -> Response:
+def mock_successful_me_response_app(mock_mcp_me_response_app: dict[str, Any]) -> Response:
     """Mock successful MCP /api/me response for app."""
     return create_mock_response(200, mock_mcp_me_response_app)
 
@@ -373,15 +364,19 @@ def mock_authorization_code() -> str:
 
 
 @pytest.fixture
-def mock_callback_url(test_config: Dict[str, str], mock_authorization_code: str, state_value: str) -> str:
+def mock_callback_url(
+    test_config: dict[str, str], mock_authorization_code: str, state_value: str
+) -> str:
     """Mock OAuth callback URL with code and state."""
     return f"{test_config['redirect_uri']}?code={mock_authorization_code}&state={state_value}"
 
 
 @pytest.fixture
-def mock_error_callback_url(test_config: Dict[str, str]) -> str:
+def mock_error_callback_url(test_config: dict[str, str]) -> str:
     """Mock OAuth callback URL with error."""
-    return f"{test_config['redirect_uri']}?error=access_denied&error_description=User+declined+consent"
+    return (
+        f"{test_config['redirect_uri']}?error=access_denied&error_description=User+declined+consent"
+    )
 
 
 # ============================================================================
@@ -411,7 +406,7 @@ def mock_time(monkeypatch):
 
 
 @pytest.fixture
-def mock_env_vars(monkeypatch, test_config: Dict[str, str]):
+def mock_env_vars(monkeypatch, test_config: dict[str, str]):
     """Set mock environment variables for client configuration."""
     monkeypatch.setenv("CLIENT_ID", test_config["client_id"])
     monkeypatch.setenv("CLIENT_SECRET", test_config["client_secret"])

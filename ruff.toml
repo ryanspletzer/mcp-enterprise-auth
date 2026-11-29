@@ -1,0 +1,58 @@
+line-length = 100
+# Check against the requires-python floor, not the newest interpreter
+target-version = "py311"
+# Make first-party import detection (rule I001) independent of the directory
+# ruff runs from: each project keeps its packages (app, tests) at its own root.
+src = ["src/mcp-server", "src/mock-entra-idp", "src/mcp-client-examples"]
+
+[lint]
+select = [
+    "E",   # pycodestyle errors
+    "W",   # pycodestyle warnings
+    "F",   # pyflakes
+    "I",   # isort
+    "B",   # flake8-bugbear
+    "UP",  # pyupgrade
+    "S",   # flake8-bandit
+    "SIM", # flake8-simplify
+    "C4",  # flake8-comprehensions
+    "RUF", # ruff-specific rules
+]
+
+# StrEnum changes str()/format() of members, a behaviour change for APIs that
+# serialise these enums, so the (str, Enum) classes are kept as they are.
+ignore = [
+    "UP042", # (str, Enum) -> StrEnum would change str()/formatting of members
+]
+
+[lint.flake8-bugbear]
+# FastAPI's dependency-injection markers are called in argument defaults by
+# design; B008 would otherwise flag every route signature.
+extend-immutable-calls = [
+    "fastapi.Body",
+    "fastapi.Cookie",
+    "fastapi.Depends",
+    "fastapi.File",
+    "fastapi.Form",
+    "fastapi.Header",
+    "fastapi.Path",
+    "fastapi.Query",
+    "fastapi.Security",
+]
+
+[lint.per-file-ignores]
+"**/tests/*" = [
+    "S101", # assert is expected/idiomatic in test files
+    "S105", # tests use hardcoded demo credentials, not real secrets
+    "S106", # same as above, for keyword-argument-passed credentials
+]
+
+"src/mcp-server/app/mcp/tools.py" = [
+    "S311", # demo MCP tools use random for mock data, not security
+]
+"src/mcp-server/app/mcp/router.py" = [
+    "S105", # flags the token_type == "user" kind comparison, not a password
+]
+"src/mock-entra-idp/app/storage/memory.py" = [
+    "S106", # seeded demo users in the mock identity provider
+]

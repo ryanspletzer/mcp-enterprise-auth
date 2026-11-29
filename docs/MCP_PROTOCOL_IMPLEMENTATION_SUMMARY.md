@@ -497,23 +497,19 @@ curl -X POST http://localhost:8000/mcp/prompts/get \
 from app.mcp.tools import tool_registry
 from app.mcp.models import Tool, ToolInputSchema, ToolCallResponse, ToolContent
 
+
 def my_custom_tool(arguments: Dict[str, Any]) -> ToolCallResponse:
     result = do_something(arguments)
-    return ToolCallResponse(
-        content=[ToolContent(type="text", text=result)],
-        isError=False
-    )
+    return ToolCallResponse(content=[ToolContent(type="text", text=result)], isError=False)
+
 
 tool_registry.register(
     Tool(
         name="my_tool",
         description="Does something useful",
-        inputSchema=ToolInputSchema(
-            properties={"param": {"type": "string"}},
-            required=["param"]
-        )
+        inputSchema=ToolInputSchema(properties={"param": {"type": "string"}}, required=["param"]),
     ),
-    my_custom_tool
+    my_custom_tool,
 )
 ```
 
@@ -528,9 +524,9 @@ resource_registry.register(
         uri="resource://my/resource",
         name="My Resource",
         description="Custom resource",
-        mimeType="text/plain"
+        mimeType="text/plain",
     ),
-    "Resource content here"
+    "Resource content here",
 )
 ```
 
@@ -540,25 +536,20 @@ resource_registry.register(
 from app.mcp.prompts import prompt_registry
 from app.mcp.models import Prompt, PromptArgument, PromptGetResponse, PromptMessage
 
+
 def my_prompt_handler(arguments: Dict[str, str]) -> PromptGetResponse:
     return PromptGetResponse(
-        messages=[
-            PromptMessage(
-                role="user",
-                content={"type": "text", "text": "My prompt text"}
-            )
-        ]
+        messages=[PromptMessage(role="user", content={"type": "text", "text": "My prompt text"})]
     )
+
 
 prompt_registry.register(
     Prompt(
         name="my_prompt",
         description="Custom prompt",
-        arguments=[
-            PromptArgument(name="param", required=True)
-        ]
+        arguments=[PromptArgument(name="param", required=True)],
     ),
-    my_prompt_handler
+    my_prompt_handler,
 )
 ```
 

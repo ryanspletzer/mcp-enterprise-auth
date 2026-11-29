@@ -1,7 +1,7 @@
 """Configuration settings for MCP server using Pydantic."""
 
 from functools import lru_cache
-from typing import Literal, Optional
+from typing import Literal
 
 from pydantic import Field, ValidationInfo, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -57,7 +57,7 @@ class Settings(BaseSettings):
     # MCP Server Identity
     # -------------------------------------------------------------------------
     MCP_SERVER_APP_ID: str = Field(..., description="MCP server app ID (audience claim in JWT)")
-    MCP_SERVER_SCOPE_PREFIX: Optional[str] = Field(
+    MCP_SERVER_SCOPE_PREFIX: str | None = Field(
         None, description="Scope prefix (defaults to MCP_SERVER_APP_ID)"
     )
 
@@ -72,15 +72,15 @@ class Settings(BaseSettings):
     REQUIRED_SCOPE: str = Field(
         ..., description="Required scope(s) for user tokens (space-separated)"
     )
-    REQUIRED_SCOPES_ANY: Optional[str] = Field(
+    REQUIRED_SCOPES_ANY: str | None = Field(
         None, description="Any of these scopes (comma-separated, OR logic)"
     )
-    REQUIRED_SCOPES_ALL: Optional[str] = Field(
+    REQUIRED_SCOPES_ALL: str | None = Field(
         None, description="All of these scopes (comma-separated, AND logic)"
     )
 
     REQUIRED_ROLE: str = Field(..., description="Required role for service principal tokens")
-    REQUIRED_ROLES_ANY: Optional[str] = Field(
+    REQUIRED_ROLES_ANY: str | None = Field(
         None, description="Any of these roles (comma-separated, OR logic)"
     )
 
@@ -115,17 +115,17 @@ class Settings(BaseSettings):
     CHATGPT_CLIENT_ID: str = Field(..., description="ChatGPT MCP client ID")
     GENERIC_CLIENT_ID: str = Field(..., description="Generic/fallback MCP client ID")
 
-    CONFIDENTIAL_CLIENT_ID: Optional[str] = Field(
+    CONFIDENTIAL_CLIENT_ID: str | None = Field(
         None, description="Confidential client ID (for testing)"
     )
-    CONFIDENTIAL_CLIENT_SECRET: Optional[str] = Field(
+    CONFIDENTIAL_CLIENT_SECRET: str | None = Field(
         None, description="Confidential client secret (for testing)"
     )
 
-    SERVICE_PRINCIPAL_CLIENT_ID: Optional[str] = Field(
+    SERVICE_PRINCIPAL_CLIENT_ID: str | None = Field(
         None, description="Service principal client ID (for testing)"
     )
-    SERVICE_PRINCIPAL_CLIENT_SECRET: Optional[str] = Field(
+    SERVICE_PRINCIPAL_CLIENT_SECRET: str | None = Field(
         None, description="Service principal client secret (for testing)"
     )
 
@@ -135,7 +135,7 @@ class Settings(BaseSettings):
     DEPLOYMENT_MODE: Literal["fargate", "agentcore"] = Field(
         default="fargate", description="Deployment mode"
     )
-    MCP_SERVER_HOST: str = Field(default="0.0.0.0", description="Server host")
+    MCP_SERVER_HOST: str = Field(default="0.0.0.0", description="Server host")  # noqa: S104 - intentional: container must listen on all interfaces
     MCP_SERVER_PORT: int = Field(default=8000, description="Server port")
     MCP_SERVER_BASE_URL: str = Field(default="http://localhost:8000", description="Public base URL")
 
@@ -173,13 +173,13 @@ class Settings(BaseSettings):
     # Token Revocation (Optional)
     # -------------------------------------------------------------------------
     ENABLE_TOKEN_REVOCATION: bool = Field(default=False, description="Enable token revocation")
-    REDIS_URL: Optional[str] = Field(None, description="Redis connection string")
-    REDIS_PASSWORD: Optional[str] = Field(None, description="Redis password")
+    REDIS_URL: str | None = Field(None, description="Redis connection string")
+    REDIS_PASSWORD: str | None = Field(None, description="Redis password")
     REVOCATION_CACHE_TTL_SECONDS: int = Field(default=3600, description="Revocation cache TTL")
 
     @field_validator("REDIS_URL")
     @classmethod
-    def validate_redis_url(cls, v: Optional[str], info: ValidationInfo) -> Optional[str]:
+    def validate_redis_url(cls, v: str | None, info: ValidationInfo) -> str | None:
         """Validate Redis URL if revocation is enabled."""
         if info.data.get("ENABLE_TOKEN_REVOCATION") and not v:
             raise ValueError("REDIS_URL is required when ENABLE_TOKEN_REVOCATION is True")
@@ -260,8 +260,8 @@ class Settings(BaseSettings):
     # -------------------------------------------------------------------------
     # Agent Core Specific Configuration
     # -------------------------------------------------------------------------
-    AGENTCORE_API_KEY: Optional[str] = Field(None, description="Agent Core API key")
-    AGENTCORE_PATH_PREFIX: Optional[str] = Field(None, description="Agent Core path prefix")
+    AGENTCORE_API_KEY: str | None = Field(None, description="Agent Core API key")
+    AGENTCORE_PATH_PREFIX: str | None = Field(None, description="Agent Core path prefix")
 
     # -------------------------------------------------------------------------
     # Validation
@@ -277,6 +277,7 @@ class Settings(BaseSettings):
                 "LOG_JWT_CLAIMS is enabled without DEBUG_MODE. "
                 "This exposes sensitive data and should NOT be used in production.",
                 UserWarning,
+                stacklevel=2,
             )
         return v
 
@@ -290,11 +291,12 @@ class Settings(BaseSettings):
             warnings.warn(
                 "DEBUG_MODE is enabled. This should NOT be used in production.",
                 UserWarning,
+                stacklevel=2,
             )
         return v
 
 
-@lru_cache()
+@lru_cache
 def get_settings() -> Settings:
     """Get cached settings instance.
 

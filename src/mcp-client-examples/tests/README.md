@@ -405,6 +405,7 @@ Ensure you're using the correct fixture names from `conftest.py`:
 async def test_something(mock_successful_token_response):
     pass
 
+
 # Incorrect
 async def test_something(mock_token_response_wrong_name):
     pass
@@ -447,8 +448,8 @@ pip install -r requirements.txt
 @pytest.mark.asyncio
 @pytest.mark.integration
 async def test_feature_name_success(
-    test_config,          # Configuration fixture
-    mock_response,        # Mock response fixture
+    test_config,  # Configuration fixture
+    mock_response,  # Mock response fixture
 ):
     """Test that feature works correctly in success scenario."""
     # Arrange

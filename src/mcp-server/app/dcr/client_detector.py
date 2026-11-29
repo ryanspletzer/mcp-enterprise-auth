@@ -2,7 +2,7 @@
 
 import re
 from enum import Enum
-from typing import Optional
+from typing import ClassVar
 
 from app.utils.logging import get_logger
 
@@ -27,7 +27,7 @@ class ClientDetector:
     """
 
     # Redirect URI patterns for each client type
-    REDIRECT_URI_PATTERNS = {
+    REDIRECT_URI_PATTERNS: ClassVar[dict[ClientType, list[re.Pattern[str]]]] = {
         ClientType.VSCODE: [
             re.compile(r"^vscode://", re.IGNORECASE),
             re.compile(r"^vscode-insiders://", re.IGNORECASE),
@@ -46,7 +46,7 @@ class ClientDetector:
     }
 
     # User-Agent patterns for each client type
-    USER_AGENT_PATTERNS = {
+    USER_AGENT_PATTERNS: ClassVar[dict[ClientType, list[re.Pattern[str]]]] = {
         ClientType.VSCODE: [
             re.compile(r"vscode", re.IGNORECASE),
             re.compile(r"visual\s*studio\s*code", re.IGNORECASE),
@@ -68,7 +68,7 @@ class ClientDetector:
 
     # Client name patterns - each entry is a list of substrings that must ALL match
     # This data-driven approach makes adding new clients straightforward
-    CLIENT_NAME_PATTERNS: dict[ClientType, list[list[str]]] = {
+    CLIENT_NAME_PATTERNS: ClassVar[dict[ClientType, list[list[str]]]] = {
         ClientType.VSCODE: [
             ["vscode"],
             ["visual studio code"],
@@ -89,9 +89,9 @@ class ClientDetector:
 
     def detect(
         self,
-        redirect_uri: Optional[str] = None,
-        user_agent: Optional[str] = None,
-        client_name: Optional[str] = None,
+        redirect_uri: str | None = None,
+        user_agent: str | None = None,
+        client_name: str | None = None,
     ) -> ClientType:
         """Detect client type from request metadata.
 
@@ -151,7 +151,7 @@ class ClientDetector:
         )
         return ClientType.GENERIC
 
-    def _detect_by_redirect_uri(self, redirect_uri: str) -> Optional[ClientType]:
+    def _detect_by_redirect_uri(self, redirect_uri: str) -> ClientType | None:
         """Detect client type by redirect URI.
 
         Args:
@@ -170,7 +170,7 @@ class ClientDetector:
                     return client_type
         return None
 
-    def _detect_by_user_agent(self, user_agent: str) -> Optional[ClientType]:
+    def _detect_by_user_agent(self, user_agent: str) -> ClientType | None:
         """Detect client type by User-Agent.
 
         Args:
@@ -185,7 +185,7 @@ class ClientDetector:
                     return client_type
         return None
 
-    def _detect_by_client_name(self, client_name: str) -> Optional[ClientType]:
+    def _detect_by_client_name(self, client_name: str) -> ClientType | None:
         """Detect client type by client name.
 
         Uses data-driven pattern matching for maintainability.
@@ -208,9 +208,9 @@ class ClientDetector:
 
     def get_confidence_score(
         self,
-        redirect_uri: Optional[str] = None,
-        user_agent: Optional[str] = None,
-        client_name: Optional[str] = None,
+        redirect_uri: str | None = None,
+        user_agent: str | None = None,
+        client_name: str | None = None,
     ) -> tuple[ClientType, float]:
         """Get client type with confidence score.
 

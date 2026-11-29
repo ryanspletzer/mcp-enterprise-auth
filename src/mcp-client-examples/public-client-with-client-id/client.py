@@ -18,7 +18,6 @@ import secrets
 import webbrowser
 from base64 import urlsafe_b64encode
 from http.server import BaseHTTPRequestHandler, HTTPServer
-from typing import Optional
 from urllib.parse import parse_qs, urlencode, urlparse
 
 import httpx
@@ -30,9 +29,9 @@ logger = structlog.get_logger()
 class OAuthCallbackHandler(BaseHTTPRequestHandler):
     """HTTP handler for OAuth callback."""
 
-    authorization_code: Optional[str] = None
-    error: Optional[str] = None
-    state: Optional[str] = None
+    authorization_code: str | None = None
+    error: str | None = None
+    state: str | None = None
 
     def do_GET(self):
         """Handle OAuth callback."""
@@ -88,8 +87,8 @@ class MCPPublicClientWithCreds:
         self.mcp_server_url = mcp_server_url.rstrip("/")
         self.redirect_uri = redirect_uri
         self.scope = scope
-        self.access_token: Optional[str] = None
-        self.refresh_token: Optional[str] = None
+        self.access_token: str | None = None
+        self.refresh_token: str | None = None
 
         # Construct Entra ID endpoints
         authority = f"https://login.microsoftonline.com/{tenant_id}"
@@ -109,9 +108,7 @@ class MCPPublicClientWithCreds:
 
         return code_verifier, code_challenge
 
-    def _start_callback_server(
-        self, expected_state: str, timeout: int = 300
-    ) -> Optional[str]:
+    def _start_callback_server(self, expected_state: str, timeout: int = 300) -> str | None:
         """Start local HTTP server to receive OAuth callback."""
         port = int(urlparse(self.redirect_uri).port or 8080)
         server = HTTPServer(("localhost", port), OAuthCallbackHandler)
@@ -121,8 +118,7 @@ class MCPPublicClientWithCreds:
 
         # Wait for callback
         while (
-            OAuthCallbackHandler.authorization_code is None
-            and OAuthCallbackHandler.error is None
+            OAuthCallbackHandler.authorization_code is None and OAuthCallbackHandler.error is None
         ):
             server.handle_request()
 
@@ -189,9 +185,7 @@ class MCPPublicClientWithCreds:
         # Exchange code for token
         return await self._exchange_code_for_token(authorization_code, code_verifier)
 
-    async def _exchange_code_for_token(
-        self, authorization_code: str, code_verifier: str
-    ) -> str:
+    async def _exchange_code_for_token(self, authorization_code: str, code_verifier: str) -> str:
         """Exchange authorization code for access token."""
         logger.info("exchanging_code_for_token")
 

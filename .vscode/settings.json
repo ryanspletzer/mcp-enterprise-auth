@@ -10,7 +10,7 @@
     "**/__pycache__/**",
     "**/node_modules/**"
   ],
-  // Formatting - align with pyproject.toml (black, line-length 100)
+  // Formatting - ruff, configured by the root ruff.toml (line-length 100)
   "[python]": {
     "editor.defaultFormatter": "charliermarsh.ruff",
     "editor.formatOnSave": true,
@@ -22,9 +22,9 @@
       100
     ]
   },
-  // Ruff settings (replaces black, isort, flake8)
+  // Ruff settings (lint and format; replaces black, isort, flake8)
   "ruff.lineLength": 100,
-  "ruff.configuration": "${workspaceFolder}/src/mcp-server/pyproject.toml",
+  "ruff.configuration": "${workspaceFolder}/ruff.toml",
   // Testing
   "python.testing.pytestEnabled": true,
   "python.testing.unittestEnabled": false,

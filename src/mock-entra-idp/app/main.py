@@ -86,7 +86,7 @@ def create_app() -> FastAPI:
     app = FastAPI(
         title="Mock Entra ID Token Issuer",
         description=(
-            "OAuth 2.0/OIDC token issuer that emulates Microsoft Entra ID " "for testing and demos."
+            "OAuth 2.0/OIDC token issuer that emulates Microsoft Entra ID for testing and demos."
         ),
         version="0.1.0",
         lifespan=lifespan,

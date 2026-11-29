@@ -204,10 +204,11 @@ def test_custom_endpoint(client, auth_headers):
 ```python
 from unittest.mock import patch, AsyncMock
 
+
 @pytest.mark.asyncio
 async def test_with_mock_jwks(jwt_validator):
     """Test with mocked JWKS."""
-    with patch('app.auth.jwks_cache.JWKSCache.get_jwks') as mock_get:
+    with patch("app.auth.jwks_cache.JWKSCache.get_jwks") as mock_get:
         mock_get.return_value = {"keys": [...]}
         # Test code here
 ```
@@ -243,8 +244,7 @@ def test_descriptive_name():
 @pytest.mark.integration  # Requires external services
 @pytest.mark.security  # Security-related
 @pytest.mark.asyncio  # Async test
-async def test_something():
-    ...
+async def test_something(): ...
 ```
 
 ## Continuous Integration
@@ -260,7 +260,7 @@ See `.github/workflows/ci.yml` for CI configuration.
 
 - **Python versions**: 3.11, 3.12
 - **Tests**: All tests with coverage
-- **Linting**: flake8, mypy, black, isort
+- **Linting**: ruff, mypy
 - **Security**: safety, bandit
 - **Docker**: Build verification
 
@@ -303,7 +303,9 @@ Use pytest's built-in breakpoint support:
 ```python
 def test_something():
     value = calculate()
-    import pdb; pdb.set_trace()  # Debugger will stop here
+    import pdb
+
+    pdb.set_trace()  # Debugger will stop here
     assert value == expected
 ```
 
