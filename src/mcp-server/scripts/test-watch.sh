@@ -1,9 +1,9 @@
-#!/bin/bash
+#!/usr/bin/env bash
 # Test watch script for continuous testing during development
 # Uses uv for Python environment management
 # Usage: ./scripts/test-watch.sh [pytest-args]
 
-set -e
+set -euo pipefail
 
 # Colors for output
 GREEN='\033[0;32m'
@@ -36,7 +36,7 @@ fi
 DEFAULT_ARGS="-v --tb=short --maxfail=1"
 
 # Use provided args or defaults
-PYTEST_ARGS="${@:-$DEFAULT_ARGS}"
+PYTEST_ARGS="${*:-$DEFAULT_ARGS}"
 
 # Run pytest-watch with uv
 echo -e "${GREEN}Running tests with args: ${PYTEST_ARGS}${NC}"

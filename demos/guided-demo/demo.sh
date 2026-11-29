@@ -1,7 +1,7 @@
-#!/bin/bash
+#!/usr/bin/env bash
 # Interactive demo script for Mock Entra ID + MCP Server
 
-set -e
+set -euo pipefail
 
 # Colors for output
 RED='\033[0;31m'
@@ -75,9 +75,9 @@ TOKEN_RESPONSE=$(curl -s -X POST http://localhost:8001/oauth2/v2.0/token \
   -d "client_secret=test-sp-secret-456" \
   -d "scope=api://mcp-server/.default")
 
-ACCESS_TOKEN=$(echo $TOKEN_RESPONSE | python3 -c "import sys, json; print(json.load(sys.stdin)['access_token'])" 2>/dev/null || echo "")
+ACCESS_TOKEN=$(echo "$TOKEN_RESPONSE" | python3 -c "import sys, json; print(json.load(sys.stdin)['access_token'])" 2>/dev/null || echo "")
 
-if [ -z "$ACCESS_TOKEN" ]; then
+if [[ -z "$ACCESS_TOKEN" ]]; then
     echo -e "${RED}Failed to get access token${NC}"
     echo "Response: $TOKEN_RESPONSE"
 else
@@ -111,7 +111,7 @@ else:
       -H "Authorization: Bearer $ACCESS_TOKEN")
 
     echo -e "${GREEN}✓ MCP Server response:${NC}"
-    echo $ME_RESPONSE | python3 -m json.tool
+    echo "$ME_RESPONSE" | python3 -m json.tool
     echo ""
 
     # Call MCP initialize endpoint
@@ -122,7 +122,7 @@ else:
       -d '{"protocolVersion":"2024-11-05","capabilities":{},"clientInfo":{"name":"Demo Client","version":"1.0"}}')
 
     echo -e "${GREEN}✓ MCP Initialize response:${NC}"
-    echo $INIT_RESPONSE | python3 -m json.tool
+    echo "$INIT_RESPONSE" | python3 -m json.tool
 fi
 
 echo ""

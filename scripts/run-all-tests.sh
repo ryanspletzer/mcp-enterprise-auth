@@ -1,6 +1,6 @@
-#!/bin/bash
+#!/usr/bin/env bash
 # Run all test suites sequentially
-set -e
+set -euo pipefail
 
 # Colors
 RED='\033[0;31m'
@@ -52,11 +52,11 @@ echo ""
 
 # Summary
 echo -e "${BLUE}======================================${NC}"
-if [ $FAILED -eq 0 ]; then
+if [[ $FAILED -eq 0 ]]; then
     echo -e "${GREEN}  All test suites passed!${NC}"
 else
     echo -e "${RED}  Some test suites failed${NC}"
 fi
 echo -e "${BLUE}======================================${NC}"
 
-exit $FAILED
+exit "$FAILED"
