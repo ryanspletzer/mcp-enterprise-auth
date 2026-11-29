@@ -187,3 +187,6 @@ dev = [
     "bandit>=1.9.4",
     "ruff>=0.16.6",
 ]
+
+[tool.uv]
+exclude-newer = "3 days"

@@ -38,3 +38,6 @@ markers = [
     "unit: unit tests",
     "integration: integration tests",
 ]
+
+[tool.uv]
+exclude-newer = "3 days"
