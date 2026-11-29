@@ -5,7 +5,7 @@ Maps client types to pre-registered app credentials in Entra ID.
 
 import re
 from functools import lru_cache
-from typing import Any, Optional
+from typing import Any
 
 from app.config import Settings
 from app.dcr.client_detector import ClientType
@@ -119,7 +119,7 @@ class ClientRegistry:
     def get_dcr_response(
         self,
         client_type: ClientType,
-        requested_redirect_uri: Optional[str] = None,
+        requested_redirect_uri: str | None = None,
     ) -> dict[str, Any]:
         """Build a DCR response for the client.
 
@@ -179,7 +179,7 @@ class ClientRegistry:
 
     def validate_redirect_uri(
         self, client_type: ClientType, redirect_uri: str
-    ) -> tuple[bool, Optional[str]]:
+    ) -> tuple[bool, str | None]:
         """Validate if redirect URI is allowed for client type.
 
         Args:

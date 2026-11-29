@@ -1,8 +1,8 @@
 """JWKS (JSON Web Key Set) cache for JWT signature verification."""
 
 import asyncio
-from datetime import datetime, timedelta, timezone
-from typing import Any, Optional
+from datetime import UTC, datetime, timedelta
+from typing import Any
 
 import httpx
 from cachetools import TTLCache
@@ -35,10 +35,10 @@ class JWKSCache:
         # TTL cache for JWKS
         self._cache: TTLCache[str, dict[str, Any]] = TTLCache(maxsize=1, ttl=self.cache_ttl)
         self._lock = asyncio.Lock()
-        self._last_fetch: Optional[datetime] = None
+        self._last_fetch: datetime | None = None
 
         # Reusable HTTP client with connection pooling
-        self._http_client: Optional[httpx.AsyncClient] = None
+        self._http_client: httpx.AsyncClient | None = None
 
         logger.info(
             "jwks_cache_initialized",
@@ -100,7 +100,7 @@ class JWKSCache:
 
             # Cache JWKS
             self._cache["jwks"] = jwks
-            self._last_fetch = datetime.now(timezone.utc)
+            self._last_fetch = datetime.now(UTC)
 
             logger.info(
                 "jwks_cached",
@@ -162,7 +162,7 @@ class JWKSCache:
                 error=str(e),
             )
             raise JWKSError(
-                f"Failed to fetch JWKS: {str(e)}",
+                f"Failed to fetch JWKS: {e!s}",
                 details={"jwks_url": self.jwks_url},
             ) from e
 
@@ -173,11 +173,11 @@ class JWKSCache:
                 error=str(e),
             )
             raise JWKSError(
-                f"Unexpected error fetching JWKS: {str(e)}",
+                f"Unexpected error fetching JWKS: {e!s}",
                 details={"jwks_url": self.jwks_url},
             ) from e
 
-    async def get_key_by_kid(self, kid: str) -> Optional[dict[str, Any]]:
+    async def get_key_by_kid(self, kid: str) -> dict[str, Any] | None:
         """Get a specific key from JWKS by key ID (kid).
 
         Args:
@@ -221,8 +221,8 @@ class JWKSCache:
         return "jwks" in self._cache
 
     @property
-    def cache_age(self) -> Optional[timedelta]:
+    def cache_age(self) -> timedelta | None:
         """Get age of cached JWKS."""
         if self._last_fetch:
-            return datetime.now(timezone.utc) - self._last_fetch
+            return datetime.now(UTC) - self._last_fetch
         return None

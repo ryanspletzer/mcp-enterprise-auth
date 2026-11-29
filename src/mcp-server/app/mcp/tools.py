@@ -12,8 +12,9 @@ Example tools demonstrating MCP tool capabilities:
 import math
 import random
 import uuid
+from collections.abc import Callable
 from datetime import datetime
-from typing import Any, Callable, Dict, List
+from typing import Any
 
 import structlog
 
@@ -31,8 +32,8 @@ class ToolRegistry:
     """Registry of available MCP tools."""
 
     def __init__(self) -> None:
-        self._tools: Dict[str, Tool] = {}
-        self._handlers: Dict[str, Callable[[Dict[str, Any]], ToolCallResponse]] = {}
+        self._tools: dict[str, Tool] = {}
+        self._handlers: dict[str, Callable[[dict[str, Any]], ToolCallResponse]] = {}
         self._register_builtin_tools()
 
     def _register_builtin_tools(self) -> None:
@@ -172,13 +173,13 @@ class ToolRegistry:
             random_number,
         )
 
-    def register(self, tool: Tool, handler: Callable[[Dict[str, Any]], ToolCallResponse]) -> None:
+    def register(self, tool: Tool, handler: Callable[[dict[str, Any]], ToolCallResponse]) -> None:
         """Register a tool with its handler."""
         self._tools[tool.name] = tool
         self._handlers[tool.name] = handler
         logger.info("tool_registered", tool_name=tool.name)
 
-    def list_tools(self) -> List[Tool]:
+    def list_tools(self) -> list[Tool]:
         """Get list of all available tools."""
         return list(self._tools.values())
 
@@ -188,7 +189,7 @@ class ToolRegistry:
             raise ValueError(f"Tool not found: {name}")
         return self._tools[name]
 
-    def call_tool(self, name: str, arguments: Dict[str, Any]) -> ToolCallResponse:
+    def call_tool(self, name: str, arguments: dict[str, Any]) -> ToolCallResponse:
         """Call a tool with the given arguments."""
         if name not in self._handlers:
             return ToolCallResponse(
@@ -212,7 +213,7 @@ class ToolRegistry:
                 content=[
                     ToolContent(
                         type="text",
-                        text=f"Error executing tool '{name}': {str(e)}",
+                        text=f"Error executing tool '{name}': {e!s}",
                     )
                 ],
                 isError=True,
@@ -224,7 +225,7 @@ class ToolRegistry:
 # ============================================================================
 
 
-def get_weather(arguments: Dict[str, Any]) -> ToolCallResponse:
+def get_weather(arguments: dict[str, Any]) -> ToolCallResponse:
     """
     Get weather for a location (fake implementation).
 
@@ -266,7 +267,7 @@ Note: This is simulated weather data for demonstration purposes."""
     )
 
 
-def calculate(arguments: Dict[str, Any]) -> ToolCallResponse:
+def calculate(arguments: dict[str, Any]) -> ToolCallResponse:
     """
     Perform a mathematical calculation.
 
@@ -318,14 +319,14 @@ def calculate(arguments: Dict[str, Any]) -> ToolCallResponse:
             content=[
                 ToolContent(
                     type="text",
-                    text=f"Error evaluating expression: {str(e)}",
+                    text=f"Error evaluating expression: {e!s}",
                 )
             ],
             isError=True,
         )
 
 
-def get_current_time(arguments: Dict[str, Any]) -> ToolCallResponse:
+def get_current_time(arguments: dict[str, Any]) -> ToolCallResponse:
     """Get the current date and time."""
     format_type = arguments.get("format", "iso")
     timezone = arguments.get("timezone", "UTC")
@@ -345,7 +346,7 @@ def get_current_time(arguments: Dict[str, Any]) -> ToolCallResponse:
     )
 
 
-def echo(arguments: Dict[str, Any]) -> ToolCallResponse:
+def echo(arguments: dict[str, Any]) -> ToolCallResponse:
     """Echo back the provided message."""
     message = arguments.get("message", "")
     repeat = arguments.get("repeat", 1)
@@ -362,7 +363,7 @@ def echo(arguments: Dict[str, Any]) -> ToolCallResponse:
     )
 
 
-def generate_uuid_tool(arguments: Dict[str, Any]) -> ToolCallResponse:
+def generate_uuid_tool(arguments: dict[str, Any]) -> ToolCallResponse:
     """Generate a new UUID."""
     version = arguments.get("version", 4)
 
@@ -373,7 +374,7 @@ def generate_uuid_tool(arguments: Dict[str, Any]) -> ToolCallResponse:
         new_uuid = uuid.uuid4()
         uuid_type = "UUID v4 (random)"
 
-    result = f"{uuid_type}: {str(new_uuid)}"
+    result = f"{uuid_type}: {new_uuid!s}"
 
     return ToolCallResponse(
         content=[ToolContent(type="text", text=result)],
@@ -381,7 +382,7 @@ def generate_uuid_tool(arguments: Dict[str, Any]) -> ToolCallResponse:
     )
 
 
-def random_number(arguments: Dict[str, Any]) -> ToolCallResponse:
+def random_number(arguments: dict[str, Any]) -> ToolCallResponse:
     """Generate a random number."""
     min_val = arguments.get("min", 0)
     max_val = arguments.get("max", 100)

@@ -29,7 +29,7 @@ def is_code_fence(line: str) -> bool:
 
 def fix_md032(filepath: Path) -> tuple[int, bool]:
     """Fix MD032 violations in a file. Returns (violations_fixed, modified)."""
-    with open(filepath, "r", encoding="utf-8") as f:
+    with open(filepath, encoding="utf-8") as f:
         lines = f.readlines()
 
     new_lines = []

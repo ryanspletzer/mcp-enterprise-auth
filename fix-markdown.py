@@ -1,7 +1,6 @@
 #!/usr/bin/env python3
 """Fix markdown linting issues - add language specifiers to code blocks."""
 
-import os
 import re
 from pathlib import Path
 
@@ -128,7 +127,7 @@ def detect_language(block_content: str) -> str:
 
 def fix_markdown_file(filepath: Path) -> tuple[int, int]:
     """Fix code blocks in a markdown file. Returns (total_blocks, fixed_blocks)."""
-    with open(filepath, "r", encoding="utf-8") as f:
+    with open(filepath, encoding="utf-8") as f:
         lines = f.readlines()
 
     total_blocks = 0

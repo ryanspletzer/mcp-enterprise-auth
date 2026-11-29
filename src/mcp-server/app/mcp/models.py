@@ -12,7 +12,7 @@ Following the MCP specification.
 """
 
 from enum import Enum
-from typing import Any, Dict, List, Optional, Union
+from typing import Any
 
 from pydantic import BaseModel, Field
 
@@ -32,8 +32,8 @@ class ToolInputSchema(BaseModel):
     """JSON Schema for tool input parameters."""
 
     type: str = "object"
-    properties: Dict[str, Any] = Field(default_factory=dict)
-    required: List[str] = Field(default_factory=list)
+    properties: dict[str, Any] = Field(default_factory=dict)
+    required: list[str] = Field(default_factory=list)
     additionalProperties: bool = False
 
 
@@ -52,9 +52,9 @@ class Implementation(BaseModel):
 class ClientCapabilities(BaseModel):
     """Capabilities advertised by the client."""
 
-    roots: Optional[Dict[str, bool]] = None
-    sampling: Optional[Dict[str, bool]] = None
-    experimental: Optional[Dict[str, Any]] = None
+    roots: dict[str, bool] | None = None
+    sampling: dict[str, bool] | None = None
+    experimental: dict[str, Any] | None = None
 
 
 class InitializeRequest(BaseModel):
@@ -68,11 +68,11 @@ class InitializeRequest(BaseModel):
 class ServerCapabilities(BaseModel):
     """Capabilities advertised by the server."""
 
-    tools: Optional[Dict[str, bool]] = Field(default_factory=lambda: {"listChanged": True})
-    resources: Optional[Dict[str, bool]] = Field(default_factory=lambda: {"listChanged": True})
-    prompts: Optional[Dict[str, bool]] = Field(default_factory=lambda: {"listChanged": True})
-    logging: Optional[Dict[str, bool]] = None
-    experimental: Optional[Dict[str, Any]] = None
+    tools: dict[str, bool] | None = Field(default_factory=lambda: {"listChanged": True})
+    resources: dict[str, bool] | None = Field(default_factory=lambda: {"listChanged": True})
+    prompts: dict[str, bool] | None = Field(default_factory=lambda: {"listChanged": True})
+    logging: dict[str, bool] | None = None
+    experimental: dict[str, Any] | None = None
 
 
 class InitializeResponse(BaseModel):
@@ -81,7 +81,7 @@ class InitializeResponse(BaseModel):
     protocolVersion: str
     capabilities: ServerCapabilities
     serverInfo: Implementation
-    instructions: Optional[str] = None
+    instructions: str | None = None
 
 
 # ============================================================================
@@ -100,37 +100,37 @@ class Tool(BaseModel):
 class ToolsListRequest(BaseModel):
     """Request to list available tools."""
 
-    cursor: Optional[str] = None
+    cursor: str | None = None
 
 
 class ToolsListResponse(BaseModel):
     """Response with list of tools."""
 
-    tools: List[Tool]
-    nextCursor: Optional[str] = None
+    tools: list[Tool]
+    nextCursor: str | None = None
 
 
 class ToolCallRequest(BaseModel):
     """Request to call a tool."""
 
     name: str
-    arguments: Optional[Dict[str, Any]] = Field(default_factory=dict)
+    arguments: dict[str, Any] | None = Field(default_factory=dict)
 
 
 class ToolContent(BaseModel):
     """Content returned by a tool."""
 
     type: str  # "text", "image", "resource"
-    text: Optional[str] = None
-    data: Optional[str] = None  # Base64 encoded for images
-    mimeType: Optional[str] = None
-    uri: Optional[str] = None  # For resource references
+    text: str | None = None
+    data: str | None = None  # Base64 encoded for images
+    mimeType: str | None = None
+    uri: str | None = None  # For resource references
 
 
 class ToolCallResponse(BaseModel):
     """Response from calling a tool."""
 
-    content: List[ToolContent]
+    content: list[ToolContent]
     isError: bool = False
 
 
@@ -144,21 +144,21 @@ class Resource(BaseModel):
 
     uri: str
     name: str
-    description: Optional[str] = None
-    mimeType: Optional[str] = None
+    description: str | None = None
+    mimeType: str | None = None
 
 
 class ResourcesListRequest(BaseModel):
     """Request to list available resources."""
 
-    cursor: Optional[str] = None
+    cursor: str | None = None
 
 
 class ResourcesListResponse(BaseModel):
     """Response with list of resources."""
 
-    resources: List[Resource]
-    nextCursor: Optional[str] = None
+    resources: list[Resource]
+    nextCursor: str | None = None
 
 
 class ResourceReadRequest(BaseModel):
@@ -171,15 +171,15 @@ class ResourceContent(BaseModel):
     """Content of a resource."""
 
     uri: str
-    mimeType: Optional[str] = None
-    text: Optional[str] = None
-    blob: Optional[str] = None  # Base64 encoded binary data
+    mimeType: str | None = None
+    text: str | None = None
+    blob: str | None = None  # Base64 encoded binary data
 
 
 class ResourceReadResponse(BaseModel):
     """Response with resource contents."""
 
-    contents: List[ResourceContent]
+    contents: list[ResourceContent]
 
 
 # ============================================================================
@@ -191,7 +191,7 @@ class PromptArgument(BaseModel):
     """Prompt argument definition."""
 
     name: str
-    description: Optional[str] = None
+    description: str | None = None
     required: bool = False
 
 
@@ -199,42 +199,42 @@ class Prompt(BaseModel):
     """Prompt definition."""
 
     name: str
-    description: Optional[str] = None
-    arguments: List[PromptArgument] = Field(default_factory=list)
+    description: str | None = None
+    arguments: list[PromptArgument] = Field(default_factory=list)
 
 
 class PromptsListRequest(BaseModel):
     """Request to list available prompts."""
 
-    cursor: Optional[str] = None
+    cursor: str | None = None
 
 
 class PromptsListResponse(BaseModel):
     """Response with list of prompts."""
 
-    prompts: List[Prompt]
-    nextCursor: Optional[str] = None
+    prompts: list[Prompt]
+    nextCursor: str | None = None
 
 
 class PromptGetRequest(BaseModel):
     """Request to get a prompt."""
 
     name: str
-    arguments: Optional[Dict[str, str]] = Field(default_factory=dict)
+    arguments: dict[str, str] | None = Field(default_factory=dict)
 
 
 class PromptMessage(BaseModel):
     """Message in a prompt."""
 
     role: str  # "user" or "assistant"
-    content: Dict[str, Any]  # Text or image content
+    content: dict[str, Any]  # Text or image content
 
 
 class PromptGetResponse(BaseModel):
     """Response with prompt messages."""
 
-    description: Optional[str] = None
-    messages: List[PromptMessage]
+    description: str | None = None
+    messages: list[PromptMessage]
 
 
 # ============================================================================
@@ -257,14 +257,14 @@ class ProgressNotification(BaseModel):
 
     progressToken: str
     progress: float  # 0.0 to 1.0
-    total: Optional[float] = None
+    total: float | None = None
 
 
 class MessageNotification(BaseModel):
     """Message notification."""
 
     level: str  # "debug", "info", "warning", "error"
-    logger: Optional[str] = None
+    logger: str | None = None
     data: Any
 
 
@@ -288,7 +288,7 @@ class MCPError(BaseModel):
 
     code: int
     message: str
-    data: Optional[Any] = None
+    data: Any | None = None
 
 
 # ============================================================================
@@ -300,18 +300,18 @@ class MCPRequest(BaseModel):
     """MCP request envelope."""
 
     jsonrpc: str = "2.0"
-    id: Optional[Union[str, int]] = None
+    id: str | int | None = None
     method: str
-    params: Optional[Dict[str, Any]] = None
+    params: dict[str, Any] | None = None
 
 
 class MCPResponse(BaseModel):
     """MCP response envelope."""
 
     jsonrpc: str = "2.0"
-    id: Optional[Union[str, int]] = None
-    result: Optional[Any] = None
-    error: Optional[MCPError] = None
+    id: str | int | None = None
+    result: Any | None = None
+    error: MCPError | None = None
 
 
 class MCPNotification(BaseModel):
@@ -319,4 +319,4 @@ class MCPNotification(BaseModel):
 
     jsonrpc: str = "2.0"
     method: str
-    params: Optional[Dict[str, Any]] = None
+    params: dict[str, Any] | None = None

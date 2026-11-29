@@ -1,6 +1,6 @@
 """Authentication middleware for MCP server."""
 
-from typing import Any, Optional
+from typing import Any
 
 from fastapi import Depends, HTTPException, Request, status
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
@@ -52,12 +52,12 @@ class AuthContext:
         return self.token_type == TokenType.APP_ONLY
 
     @property
-    def user_id(self) -> Optional[str]:
+    def user_id(self) -> str | None:
         """Get user ID (oid) for user tokens."""
         return self.identity.get("user_id") if self.is_user else None
 
     @property
-    def service_principal_id(self) -> Optional[str]:
+    def service_principal_id(self) -> str | None:
         """Get service principal ID for app-only tokens."""
         return self.identity.get("service_principal_id") if self.is_app_only else None
 
@@ -87,7 +87,7 @@ class AuthMiddleware:
     async def __call__(
         self,
         request: Request,
-        credentials: Optional[HTTPAuthorizationCredentials] = Depends(security),
+        credentials: HTTPAuthorizationCredentials | None = Depends(security),
     ) -> AuthContext:
         """Validate JWT token and create auth context.
 
@@ -245,7 +245,7 @@ class AuthMiddleware:
 async def get_auth_context(
     request: Request,
     settings: Settings = Depends(get_settings),
-    credentials: Optional[HTTPAuthorizationCredentials] = Depends(security),
+    credentials: HTTPAuthorizationCredentials | None = Depends(security),
 ) -> AuthContext:
     """Dependency to get auth context in route handlers.
 

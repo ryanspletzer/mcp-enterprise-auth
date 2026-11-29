@@ -1,6 +1,6 @@
 """Custom exceptions for MCP server."""
 
-from typing import Any, Optional
+from typing import Any
 
 
 class MCPError(Exception):
@@ -11,7 +11,7 @@ class MCPError(Exception):
         message: str,
         error_code: str = "mcp_error",
         status_code: int = 500,
-        details: Optional[dict[str, Any]] = None,
+        details: dict[str, Any] | None = None,
     ) -> None:
         """Initialize MCP error.
 
@@ -35,7 +35,7 @@ class AuthenticationError(MCPError):
         self,
         message: str = "Authentication failed",
         error_code: str = "authentication_failed",
-        details: Optional[dict[str, Any]] = None,
+        details: dict[str, Any] | None = None,
     ) -> None:
         """Initialize authentication error."""
         super().__init__(message, error_code, 401, details)
@@ -48,7 +48,7 @@ class AuthorizationError(MCPError):
         self,
         message: str = "Insufficient permissions",
         error_code: str = "insufficient_permissions",
-        details: Optional[dict[str, Any]] = None,
+        details: dict[str, Any] | None = None,
     ) -> None:
         """Initialize authorization error."""
         super().__init__(message, error_code, 403, details)
@@ -61,7 +61,7 @@ class JWTValidationError(AuthenticationError):
         self,
         message: str,
         error_code: str = "invalid_token",
-        details: Optional[dict[str, Any]] = None,
+        details: dict[str, Any] | None = None,
     ) -> None:
         """Initialize JWT validation error."""
         super().__init__(message, error_code, details)
@@ -73,7 +73,7 @@ class TokenExpiredError(JWTValidationError):
     def __init__(
         self,
         message: str = "Token has expired",
-        details: Optional[dict[str, Any]] = None,
+        details: dict[str, Any] | None = None,
     ) -> None:
         """Initialize token expired error."""
         super().__init__(message, "token_expired", details)
@@ -85,7 +85,7 @@ class TokenInvalidError(JWTValidationError):
     def __init__(
         self,
         message: str,
-        details: Optional[dict[str, Any]] = None,
+        details: dict[str, Any] | None = None,
     ) -> None:
         """Initialize token invalid error."""
         super().__init__(message, "invalid_token", details)
@@ -98,7 +98,7 @@ class JWKSError(MCPError):
         self,
         message: str,
         error_code: str = "jwks_error",
-        details: Optional[dict[str, Any]] = None,
+        details: dict[str, Any] | None = None,
     ) -> None:
         """Initialize JWKS error."""
         super().__init__(message, error_code, 500, details)
@@ -112,7 +112,7 @@ class DCRError(MCPError):
         message: str,
         error_code: str = "dcr_error",
         status_code: int = 400,
-        details: Optional[dict[str, Any]] = None,
+        details: dict[str, Any] | None = None,
     ) -> None:
         """Initialize DCR error."""
         super().__init__(message, error_code, status_code, details)

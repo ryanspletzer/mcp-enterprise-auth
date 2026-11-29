@@ -9,15 +9,14 @@ import hashlib
 import os
 import secrets
 import threading
+from collections.abc import Generator
 from dataclasses import dataclass
-from http.server import HTTPServer, BaseHTTPRequestHandler
-from typing import Generator
+from http.server import BaseHTTPRequestHandler, HTTPServer
 from urllib.parse import parse_qs, urlencode, urlparse
 
 import httpx
 import pytest
 from playwright.sync_api import Browser, BrowserContext, Page, sync_playwright
-
 
 # =============================================================================
 # Callback Server for OAuth Redirects

@@ -160,7 +160,7 @@ async def call_tool(
         raise HTTPException(status_code=404, detail=str(e))
     except Exception as e:
         logger.error("tool_call_unexpected_error", error=str(e), exc_info=True)
-        raise HTTPException(status_code=500, detail=f"Tool execution failed: {str(e)}")
+        raise HTTPException(status_code=500, detail=f"Tool execution failed: {e!s}")
 
 
 # ============================================================================
@@ -218,7 +218,7 @@ async def read_resource(
         raise HTTPException(status_code=404, detail=str(e))
     except Exception as e:
         logger.error("resource_read_unexpected_error", error=str(e), exc_info=True)
-        raise HTTPException(status_code=500, detail=f"Resource read failed: {str(e)}")
+        raise HTTPException(status_code=500, detail=f"Resource read failed: {e!s}")
 
 
 # ============================================================================
@@ -276,7 +276,7 @@ async def get_prompt(
         raise HTTPException(status_code=404, detail=str(e))
     except Exception as e:
         logger.error("prompt_get_unexpected_error", error=str(e), exc_info=True)
-        raise HTTPException(status_code=500, detail=f"Prompt generation failed: {str(e)}")
+        raise HTTPException(status_code=500, detail=f"Prompt generation failed: {e!s}")
 
 
 # ============================================================================

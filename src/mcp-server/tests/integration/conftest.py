@@ -6,8 +6,9 @@ to run both servers in the same process.
 """
 
 import os
-from datetime import datetime, timedelta, timezone
-from typing import Any, Dict, Generator
+from collections.abc import Generator
+from datetime import UTC, datetime, timedelta
+from typing import Any
 
 import jwt
 import pytest
@@ -51,7 +52,7 @@ def rsa_private_key_pem(rsa_private_key) -> str:
 
 
 @pytest.fixture(scope="module")
-def rsa_public_key_jwk(rsa_private_key) -> Dict[str, Any]:
+def rsa_public_key_jwk(rsa_private_key) -> dict[str, Any]:
     """Get public key in JWK format for JWKS endpoint."""
     import base64
 
@@ -81,7 +82,7 @@ def rsa_public_key_jwk(rsa_private_key) -> Dict[str, Any]:
 
 
 @pytest.fixture(scope="module")
-def mock_jwks(rsa_public_key_jwk: Dict[str, Any]) -> Dict[str, Any]:
+def mock_jwks(rsa_public_key_jwk: dict[str, Any]) -> dict[str, Any]:
     """Mock JWKS response containing our test public key."""
     return {"keys": [rsa_public_key_jwk]}
 
@@ -102,7 +103,7 @@ def create_access_token(rsa_private_key_pem: str):
         roles: list[str] | None = None,
         is_app_token: bool = False,
         expires_in: int = 3600,
-        extra_claims: Dict[str, Any] | None = None,
+        extra_claims: dict[str, Any] | None = None,
     ) -> str:
         """Create a signed JWT token.
 
@@ -118,7 +119,7 @@ def create_access_token(rsa_private_key_pem: str):
         Returns:
             Signed JWT access token
         """
-        now = datetime.now(timezone.utc)
+        now = datetime.now(UTC)
 
         claims = {
             "aud": SHARED_APP_ID,
@@ -189,7 +190,7 @@ def expired_token(create_access_token) -> str:
 @pytest.fixture
 def token_wrong_audience(rsa_private_key_pem: str) -> str:
     """Token with wrong audience."""
-    now = datetime.now(timezone.utc)
+    now = datetime.now(UTC)
     claims = {
         "aud": "wrong-audience",
         "iss": SHARED_ISSUER,
@@ -207,7 +208,7 @@ def token_wrong_audience(rsa_private_key_pem: str) -> str:
 @pytest.fixture
 def token_wrong_tenant(rsa_private_key_pem: str) -> str:
     """Token from wrong tenant."""
-    now = datetime.now(timezone.utc)
+    now = datetime.now(UTC)
     claims = {
         "aud": SHARED_APP_ID,
         "iss": "http://localhost:8001/wrong-tenant/v2.0",
@@ -228,7 +229,7 @@ def token_wrong_tenant(rsa_private_key_pem: str) -> str:
 
 
 @pytest.fixture
-def integration_mcp_settings() -> Dict[str, str]:
+def integration_mcp_settings() -> dict[str, str]:
     """Environment settings for MCP server integration tests."""
     return {
         "ENTRA_TENANT_ID": SHARED_TENANT_ID,
@@ -251,8 +252,8 @@ def integration_mcp_settings() -> Dict[str, str]:
 
 @pytest.fixture
 def mcp_client_with_mock_jwks(
-    mock_jwks: Dict[str, Any],
-    integration_mcp_settings: Dict[str, str],
+    mock_jwks: dict[str, Any],
+    integration_mcp_settings: dict[str, str],
 ) -> Generator[TestClient, None, None]:
     """Create MCP server test client with mocked JWKS.
 
@@ -309,12 +310,12 @@ def mcp_client_with_mock_jwks(
 
 
 @pytest.fixture
-def auth_headers(valid_user_token: str) -> Dict[str, str]:
+def auth_headers(valid_user_token: str) -> dict[str, str]:
     """Authorization headers with valid user token."""
     return {"Authorization": f"Bearer {valid_user_token}"}
 
 
 @pytest.fixture
-def app_auth_headers(valid_app_token: str) -> Dict[str, str]:
+def app_auth_headers(valid_app_token: str) -> dict[str, str]:
     """Authorization headers with valid app token."""
     return {"Authorization": f"Bearer {valid_app_token}"}

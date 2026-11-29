@@ -64,10 +64,10 @@ class TestPublicClientAuthCodePKCE:
         print(f"\n{'=' * 60}")
         print("INTERACTIVE SIGN-IN REQUIRED")
         print("=" * 60)
-        print(f"\nPlease sign in to Entra ID in the browser window.")
+        print("\nPlease sign in to Entra ID in the browser window.")
         print(f"Tenant ID: {entra_config.tenant_id}")
         print(f"Client ID: {entra_config.generic_client_id}")
-        print(f"\nYou have 2 minutes to complete sign-in.")
+        print("\nYou have 2 minutes to complete sign-in.")
         print("=" * 60 + "\n")
 
         # Navigate to Entra ID login
@@ -113,7 +113,7 @@ class TestPublicClientAuthCodePKCE:
         # Verify this is a user token (has scp claim, not roles)
         assert "scp" in claims, "User token should have 'scp' claim"
 
-        print(f"Access token validated successfully!")
+        print("Access token validated successfully!")
         print(f"  Subject: {claims.get('sub')}")
         print(f"  Username: {claims.get('preferred_username')}")
         print(f"  Scopes: {claims.get('scp')}")
@@ -154,9 +154,9 @@ class TestConfidentialClientAuthCode:
         print(f"\n{'=' * 60}")
         print("INTERACTIVE SIGN-IN REQUIRED (Confidential Client)")
         print("=" * 60)
-        print(f"\nPlease sign in to Entra ID in the browser window.")
+        print("\nPlease sign in to Entra ID in the browser window.")
         print(f"Client ID: {entra_config.confidential_client_id}")
-        print(f"\nYou have 2 minutes to complete sign-in.")
+        print("\nYou have 2 minutes to complete sign-in.")
         print("=" * 60 + "\n")
 
         # Navigate to Entra ID login
@@ -186,7 +186,7 @@ class TestConfidentialClientAuthCode:
         assert claims.get("aud") in entra_config.valid_audiences
         assert claims.get("tid") == entra_config.tenant_id
 
-        print(f"Confidential client token validated!")
+        print("Confidential client token validated!")
         print(f"  Subject: {claims.get('sub')}")
         print(f"  Scopes: {claims.get('scp')}")
 
@@ -212,7 +212,7 @@ class TestServicePrincipalClientCredentials:
         print(f"\n{'=' * 60}")
         print("CLIENT CREDENTIALS GRANT (Non-Interactive)")
         print("=" * 60)
-        print(f"\nObtaining token for service principal...")
+        print("\nObtaining token for service principal...")
         print(f"Client ID: {entra_config.service_principal_client_id}")
         print("=" * 60 + "\n")
 
@@ -248,7 +248,7 @@ class TestServicePrincipalClientCredentials:
             # If idtyp not present, verify it's an app token by absence of scp claim
             assert "scp" not in claims, "App token should not have 'scp' claim"
 
-        print(f"Service principal token validated!")
+        print("Service principal token validated!")
         print(f"  App ID: {claims.get('appid')}")
         print(f"  Roles: {claims.get('roles')}")
         print(f"  Token type: {claims.get('idtyp')}")

@@ -6,9 +6,9 @@ from app.auth.middleware import AuthMiddleware
 from app.auth.token_validator import TokenType, TokenValidator
 
 __all__ = [
+    "AuthMiddleware",
     "JWKSCache",
     "JWTValidator",
     "TokenType",
     "TokenValidator",
-    "AuthMiddleware",
 ]

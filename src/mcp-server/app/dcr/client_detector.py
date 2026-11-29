@@ -2,7 +2,6 @@
 
 import re
 from enum import Enum
-from typing import Optional
 
 from app.utils.logging import get_logger
 
@@ -89,9 +88,9 @@ class ClientDetector:
 
     def detect(
         self,
-        redirect_uri: Optional[str] = None,
-        user_agent: Optional[str] = None,
-        client_name: Optional[str] = None,
+        redirect_uri: str | None = None,
+        user_agent: str | None = None,
+        client_name: str | None = None,
     ) -> ClientType:
         """Detect client type from request metadata.
 
@@ -151,7 +150,7 @@ class ClientDetector:
         )
         return ClientType.GENERIC
 
-    def _detect_by_redirect_uri(self, redirect_uri: str) -> Optional[ClientType]:
+    def _detect_by_redirect_uri(self, redirect_uri: str) -> ClientType | None:
         """Detect client type by redirect URI.
 
         Args:
@@ -170,7 +169,7 @@ class ClientDetector:
                     return client_type
         return None
 
-    def _detect_by_user_agent(self, user_agent: str) -> Optional[ClientType]:
+    def _detect_by_user_agent(self, user_agent: str) -> ClientType | None:
         """Detect client type by User-Agent.
 
         Args:
@@ -185,7 +184,7 @@ class ClientDetector:
                     return client_type
         return None
 
-    def _detect_by_client_name(self, client_name: str) -> Optional[ClientType]:
+    def _detect_by_client_name(self, client_name: str) -> ClientType | None:
         """Detect client type by client name.
 
         Uses data-driven pattern matching for maintainability.
@@ -208,9 +207,9 @@ class ClientDetector:
 
     def get_confidence_score(
         self,
-        redirect_uri: Optional[str] = None,
-        user_agent: Optional[str] = None,
-        client_name: Optional[str] = None,
+        redirect_uri: str | None = None,
+        user_agent: str | None = None,
+        client_name: str | None = None,
     ) -> tuple[ClientType, float]:
         """Get client type with confidence score.
 

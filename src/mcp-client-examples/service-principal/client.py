@@ -13,7 +13,6 @@ It uses the Client Credentials grant type for machine-to-machine communication.
 """
 
 import asyncio
-from typing import Optional
 
 import httpx
 import structlog
@@ -47,8 +46,8 @@ class MCPServicePrincipalClient:
         self.tenant_id = tenant_id
         self.mcp_server_url = mcp_server_url.rstrip("/")
         self.scope = scope
-        self.access_token: Optional[str] = None
-        self.token_expires_at: Optional[int] = None
+        self.access_token: str | None = None
+        self.token_expires_at: int | None = None
 
         # Construct Entra ID token endpoint
         authority = f"https://login.microsoftonline.com/{tenant_id}"

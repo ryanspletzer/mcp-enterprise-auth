@@ -19,7 +19,6 @@ import secrets
 import webbrowser
 from base64 import urlsafe_b64encode
 from http.server import BaseHTTPRequestHandler, HTTPServer
-from typing import Optional
 from urllib.parse import parse_qs, urlencode, urlparse
 
 import httpx
@@ -31,9 +30,9 @@ logger = structlog.get_logger()
 class OAuthCallbackHandler(BaseHTTPRequestHandler):
     """HTTP handler for OAuth callback."""
 
-    authorization_code: Optional[str] = None
-    error: Optional[str] = None
-    state: Optional[str] = None
+    authorization_code: str | None = None
+    error: str | None = None
+    state: str | None = None
 
     def do_GET(self):
         """Handle OAuth callback."""
@@ -87,10 +86,10 @@ class MCPPublicClient:
         self.redirect_uri = redirect_uri
         self.scope = scope
         self.user_agent = user_agent
-        self.client_id: Optional[str] = None
-        self.access_token: Optional[str] = None
-        self.token_endpoint: Optional[str] = None
-        self.authorization_endpoint: Optional[str] = None
+        self.client_id: str | None = None
+        self.access_token: str | None = None
+        self.token_endpoint: str | None = None
+        self.authorization_endpoint: str | None = None
 
     def _generate_pkce_pair(self) -> tuple[str, str]:
         """Generate PKCE code_verifier and code_challenge."""
@@ -141,7 +140,7 @@ class MCPPublicClient:
 
             return dcr_response
 
-    def _start_callback_server(self, expected_state: str, timeout: int = 300) -> Optional[str]:
+    def _start_callback_server(self, expected_state: str, timeout: int = 300) -> str | None:
         """Start local HTTP server to receive OAuth callback."""
         port = int(urlparse(self.redirect_uri).port or 8080)
         server = HTTPServer(("localhost", port), OAuthCallbackHandler)

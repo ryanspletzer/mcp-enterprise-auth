@@ -6,7 +6,7 @@ from app.dcr.endpoints import router as dcr_router
 
 __all__ = [
     "ClientDetector",
-    "ClientType",
     "ClientRegistry",
+    "ClientType",
     "dcr_router",
 ]
