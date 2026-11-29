@@ -4,7 +4,7 @@ This repository enforces strict markdown linting rules to ensure consistent docu
 
 ## Configuration
 
-Markdown linting is configured in `.markdownlint.json` with the following key rules:
+Markdown linting is configured in `.markdownlint.yaml` with the following key rules:
 
 - **MD001**: Heading levels increment by one at a time
 - **MD003**: ATX-style headings (`#` syntax)
@@ -157,7 +157,7 @@ code --install-extension DavidAnson.vscode-markdownlint
 The extension will automatically:
 
 - Highlight linting violations
-- Use `.markdownlint.json` configuration
+- Use `.markdownlint.yaml` configuration
 - Provide quick fixes for some issues
 
 ### Other Editors
