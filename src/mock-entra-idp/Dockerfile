@@ -2,7 +2,7 @@
 FROM python:3.11-slim AS builder
 
 # uv is pinned to the same version CI uses (see UV_VERSION in ci.yml)
-COPY --from=ghcr.io/astral-sh/uv:0.13.10 /uv /usr/local/bin/uv
+COPY --from=ghcr.io/astral-sh/uv:0.13.13 /uv /usr/local/bin/uv
 
 WORKDIR /app
 
