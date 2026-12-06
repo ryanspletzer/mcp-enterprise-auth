@@ -267,13 +267,10 @@ Logs are structured JSON (configurable) and include:
 ## 🤝 Contributing
 
 This is a demonstration project.
-Contributions welcome for:
-
-- Additional client examples
-- Improved client detection algorithms
-- Performance optimizations
-- Documentation improvements
-- Bug fixes and security enhancements
+Bug reports are welcome as issues.
+This repository does not accept outside pull requests;
+pull request creation is limited to collaborators.
+Feel free to fork it.
 
 ## 📝 License
 
