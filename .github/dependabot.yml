@@ -4,6 +4,8 @@ updates:
     directory: "/"
     schedule:
       interval: weekly
+    cooldown:
+      default-days: 3
     groups:
       actions:
         patterns:
@@ -13,13 +15,19 @@ updates:
     directory: "/src/mcp-server"
     schedule:
       interval: weekly
+    cooldown:
+      default-days: 3
 
   - package-ecosystem: uv
     directory: "/src/mock-entra-idp"
     schedule:
       interval: weekly
+    cooldown:
+      default-days: 3
 
   - package-ecosystem: uv
     directory: "/src/mcp-client-examples"
     schedule:
       interval: weekly
+    cooldown:
+      default-days: 3

@@ -332,7 +332,7 @@ jobs:
       run: |
         uv export --no-dev --no-emit-project --format requirements-txt \
           --output-file /tmp/reqs.txt
-        uvx pip-audit -r /tmp/reqs.txt
+        uvx --exclude-newer "3 days" pip-audit -r /tmp/reqs.txt
 
   summary:
     name: CI Summary
