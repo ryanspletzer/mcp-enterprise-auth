@@ -1439,7 +1439,7 @@ requires-dist = [
     { name = "cachetools", specifier = ">=8.0.4" },
     { name = "cryptography", specifier = ">=51.0.1" },
     { name = "faker", marker = "extra == 'dev'", specifier = ">=40.69.0" },
-    { name = "fastapi", specifier = ">=0.166.0" },
+    { name = "fastapi", specifier = ">=0.168.1" },
     { name = "hiredis", specifier = ">=3.4.1" },
     { name = "httpx", specifier = ">=0.28.1" },
     { name = "mcp", specifier = ">=2.2.0" },
