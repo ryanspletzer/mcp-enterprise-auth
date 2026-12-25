@@ -41,7 +41,7 @@ dev = [
     "types-redis>=4.6.0.20241004",
     "types-cachetools>=7.0.0.20260713",
     "bandit>=1.9.4",
-    "ruff>=0.17.7",
+    "ruff>=0.17.8",
 ]
 
 [build-system]
@@ -153,7 +153,7 @@ dev = [
     "types-redis>=4.6.0.20241004",
     "types-cachetools>=7.0.0.20260713",
     "bandit>=1.9.4",
-    "ruff>=0.17.7",
+    "ruff>=0.17.8",
 ]
 
 [tool.uv]
