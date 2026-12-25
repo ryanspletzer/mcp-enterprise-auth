@@ -200,14 +200,14 @@ class JWKSCache:
         # Key not found - try refreshing JWKS once
         logger.warning("jwks_key_not_found_refreshing", kid=kid)
         jwks = await self.get_jwks(force_refresh=True)
-        keys = jwks.get("keys", [])
+        refreshed_keys: list[dict[str, Any]] = jwks.get("keys", [])
 
-        for key in keys:
+        for key in refreshed_keys:
             if key.get("kid") == kid:
                 logger.info("jwks_key_found_after_refresh", kid=kid)
                 return key
 
-        logger.error("jwks_key_not_found", kid=kid, num_keys=len(keys))
+        logger.error("jwks_key_not_found", kid=kid, num_keys=len(refreshed_keys))
         return None
 
     def clear_cache(self) -> None:
