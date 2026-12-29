@@ -9,7 +9,7 @@ from unittest.mock import AsyncMock, MagicMock
 import jwt
 import pytest
 from fastapi.testclient import TestClient
-from httpx import AsyncClient
+from httpx import ASGITransport, AsyncClient
 
 # Set test environment variables before importing app
 os.environ.update(
@@ -254,7 +254,7 @@ def client() -> TestClient:
 async def async_client() -> AsyncIterator[AsyncClient]:
     """Async FastAPI test client."""
     app = create_app()
-    async with AsyncClient(app=app, base_url="http://test") as ac:
+    async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as ac:
         yield ac
 
 
