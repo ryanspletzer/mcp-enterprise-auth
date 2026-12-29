@@ -412,7 +412,7 @@ class TestMyFeature:
 - [ ] Add performance tests (load testing with locust)
 - [ ] Add end-to-end tests with real Entra ID (separate test tenant)
 - [ ] Add mutation testing (pytest-mutpy)
-- [ ] Add property-based testing (hypothesis)
+- [x] Add property-based testing (hypothesis)
 - [ ] Add API contract tests (schemathesis)
 
 ## Troubleshooting
