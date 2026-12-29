@@ -369,6 +369,23 @@ jobs:
           --output-file /tmp/reqs.txt
         uvx --exclude-newer "3 days" pip-audit -r /tmp/reqs.txt
 
+  markdownlint:
+    name: Lint Markdown
+    runs-on: ubuntu-latest
+
+    steps:
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      with:
+        persist-credentials: false
+
+    - name: Run markdownlint-cli2
+      run: |
+        # .npmrc holds the dependency cool-down; fail if this npm is too
+        # old to read it (min-release-age needs npm 11.10 or later).
+        npm --version
+        test "$(npm config get min-release-age)" = "3"
+        npx --yes markdownlint-cli2@0.24.2 "**/*.md" "#node_modules"
+
   workflows:
     name: Lint workflows
     runs-on: ubuntu-latest
@@ -439,7 +456,7 @@ jobs:
   summary:
     name: CI Summary
     runs-on: ubuntu-latest
-    needs: [test, test-mock-idp, lint, lint-mock-idp, lint-client-examples, security, audit, docker, integration-test, workflows, spelling, secrets]
+    needs: [test, test-mock-idp, lint, lint-mock-idp, lint-client-examples, security, audit, docker, integration-test, markdownlint, workflows, spelling, secrets]
     if: always()
 
     steps:
@@ -454,6 +471,7 @@ jobs:
            [[ "${{ needs.audit.result }}" == "success" ]] && \
            [[ "${{ needs.docker.result }}" == "success" ]] && \
            [[ "${{ needs.integration-test.result }}" == "success" ]] && \
+           [[ "${{ needs.markdownlint.result }}" == "success" ]] && \
            [[ "${{ needs.workflows.result }}" == "success" ]] && \
            [[ "${{ needs.spelling.result }}" == "success" ]] && \
            [[ "${{ needs.secrets.result }}" == "success" ]]; then
