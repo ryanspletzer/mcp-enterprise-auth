@@ -97,7 +97,7 @@ Complete test suite and infrastructure for the MCP server implementation.
 - **Test Matrix**: Python 3.11 and 3.12
 - **Jobs**:
   - Test with coverage
-  - Lint (ruff check, mypy, ruff format)
+  - Lint (ruff check, ty, ruff format)
   - Security scan (safety, bandit)
   - Docker build verification
   - Integration tests
@@ -328,7 +328,7 @@ Automatically runs on every push and PR:
 
 2. **Lint Job**
    - ruff check (code quality and import sorting)
-   - mypy (type checking)
+   - ty (type checking)
    - ruff format (formatting)
 
 3. **Security Job**

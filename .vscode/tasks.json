@@ -46,9 +46,9 @@
       "problemMatcher": []
     },
     {
-      "label": "MCP Server: Type Check (mypy)",
+      "label": "MCP Server: Type Check (ty)",
       "type": "shell",
-      "command": "uv run mypy app/",
+      "command": "uv run ty check app/",
       "options": {
         "cwd": "${workspaceFolder}/mcp-server"
       },
@@ -165,7 +165,7 @@
       "label": "Full: Lint & Type Check",
       "dependsOn": [
         "MCP Server: Lint (ruff)",
-        "MCP Server: Type Check (mypy)"
+        "MCP Server: Type Check (ty)"
       ],
       "group": {
         "kind": "build",

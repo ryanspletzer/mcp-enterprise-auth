@@ -2,9 +2,8 @@
   "recommendations": [
     // Python
     "ms-python.python",
-    "ms-python.vscode-pylance",
     "charliermarsh.ruff",
-    "ms-python.mypy-type-checker",
+    "astral-sh.ty",
     // Testing
     "ms-python.debugpy",
     // Docker

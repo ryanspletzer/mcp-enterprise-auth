@@ -156,7 +156,7 @@ ruff format app/ tests/
 ruff check app/ tests/
 
 # Type checking
-mypy app/
+ty check app/
 
 # Linting
 ruff check app/ tests/

@@ -35,7 +35,7 @@ dev = [
     "playwright>=1.49.0",
     "httpx>=0.28.1",
     "faker>=22.2.0",
-    "mypy>=2.3.0",
+    "ty>=1.5.0",
     "ruff>=0.16.6",
 ]
 
@@ -58,12 +58,8 @@ addopts = [
     "--cov-report=html:htmlcov",
 ]
 
-[tool.mypy]
-# Check against the requires-python floor, not the newest interpreter
-python_version = "3.11"
-warn_return_any = true
-warn_unused_configs = true
-disallow_untyped_defs = true
+[tool.ty.terminal]
+error-on-warning = true
 
 [tool.uv]
 exclude-newer = "3 days"
