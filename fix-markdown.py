@@ -130,7 +130,7 @@ def detect_language(block_content: str) -> str:
 
 def fix_markdown_file(filepath: Path) -> tuple[int, int]:
     """Fix code blocks in a markdown file. Returns (total_blocks, fixed_blocks)."""
-    with open(filepath, encoding="utf-8") as f:
+    with filepath.open(encoding="utf-8") as f:
         lines = f.readlines()
 
     total_blocks = 0
@@ -182,7 +182,7 @@ def fix_markdown_file(filepath: Path) -> tuple[int, int]:
 
     # Only write if changes were made
     if modified:
-        with open(filepath, "w", encoding="utf-8") as f:
+        with filepath.open("w", encoding="utf-8") as f:
             f.writelines(new_lines)
 
     return total_blocks, fixed_blocks
