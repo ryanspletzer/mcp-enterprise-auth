@@ -6,7 +6,7 @@ from pathlib import Path
 
 def fix_md031(filepath: Path) -> tuple[int, bool]:
     """Fix code blocks not surrounded by blank lines. Returns (violations_fixed, modified)."""
-    with open(filepath, encoding="utf-8") as f:
+    with filepath.open(encoding="utf-8") as f:
         lines = f.readlines()
 
     new_lines = []
@@ -44,7 +44,7 @@ def fix_md031(filepath: Path) -> tuple[int, bool]:
 
     # Write changes if modified
     if modified:
-        with open(filepath, "w", encoding="utf-8") as f:
+        with filepath.open("w", encoding="utf-8") as f:
             f.writelines(new_lines)
 
     return violations_fixed, modified

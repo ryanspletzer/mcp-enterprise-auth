@@ -320,7 +320,7 @@ _storage: InMemoryStorage | None = None
 
 def get_storage(settings: Settings) -> InMemoryStorage:
     """Get global storage instance."""
-    global _storage
+    global _storage  # noqa: PLW0603 - module-level singleton, created on first use
     if _storage is None:
         _storage = InMemoryStorage(settings)
     return _storage

@@ -174,7 +174,7 @@ _key_manager: KeyManager | None = None
 
 def get_key_manager() -> KeyManager:
     """Get global key manager instance."""
-    global _key_manager
+    global _key_manager  # noqa: PLW0603 - module-level singleton, created on first use
     if _key_manager is None:
         _key_manager = KeyManager()
     return _key_manager
