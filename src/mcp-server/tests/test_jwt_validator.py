@@ -1,6 +1,7 @@
 """Tests for JWT validator module."""
 
 import time
+from typing import Any
 from unittest.mock import AsyncMock, patch
 
 import pytest
@@ -18,21 +19,28 @@ class TestJWTValidator:
     """Test JWTValidator class."""
 
     @pytest.fixture
-    def mock_jwks_cache_instance(self, jwks_response):
+    def mock_jwks_cache_instance(self, jwks_response: dict[str, Any]) -> AsyncMock:
         """Create mock JWKS cache."""
         cache = AsyncMock(spec=JWKSCache)
         cache.get_key_by_kid.return_value = jwks_response["keys"][0]
         return cache
 
     @pytest.fixture
-    def jwt_validator(self, mock_settings: Settings, mock_jwks_cache_instance):
+    def jwt_validator(
+        self, mock_settings: Settings, mock_jwks_cache_instance: AsyncMock
+    ) -> JWTValidator:
         """Create JWT validator instance."""
         return JWTValidator(mock_settings, mock_jwks_cache_instance)
 
     @pytest.mark.asyncio
     async def test_validate_token_with_valid_user_token(
-        self, jwt_validator, valid_user_token, user_jwt_claims, public_key, mock_jwks_cache_instance
-    ):
+        self,
+        jwt_validator: JWTValidator,
+        valid_user_token: str,
+        user_jwt_claims: dict[str, Any],
+        public_key: str,
+        mock_jwks_cache_instance: AsyncMock,
+    ) -> None:
         """Test validate_token with valid user token."""
         # Fix temporal claims to use UTC epoch seconds correctly
         claims = user_jwt_claims.copy()
@@ -53,8 +61,8 @@ class TestJWTValidator:
 
     @pytest.mark.asyncio
     async def test_validate_token_with_expired_token(
-        self, jwt_validator, expired_token, mock_jwks_cache_instance
-    ):
+        self, jwt_validator: JWTValidator, expired_token: str, mock_jwks_cache_instance: AsyncMock
+    ) -> None:
         """Test validate_token with expired token raises TokenExpiredError."""
         import jwt
 
@@ -65,7 +73,9 @@ class TestJWTValidator:
                 await jwt_validator.validate_token(expired_token)
 
     @pytest.mark.asyncio
-    async def test_validate_token_without_kid_raises_error(self, jwt_validator, token_without_kid):
+    async def test_validate_token_without_kid_raises_error(
+        self, jwt_validator: JWTValidator, token_without_kid: str
+    ) -> None:
         """Test validate_token without kid in header raises error."""
         with pytest.raises(TokenInvalidError) as exc_info:
             await jwt_validator.validate_token(token_without_kid)
@@ -74,8 +84,11 @@ class TestJWTValidator:
 
     @pytest.mark.asyncio
     async def test_validate_token_with_unknown_kid(
-        self, jwt_validator, valid_user_token, mock_jwks_cache_instance
-    ):
+        self,
+        jwt_validator: JWTValidator,
+        valid_user_token: str,
+        mock_jwks_cache_instance: AsyncMock,
+    ) -> None:
         """Test validate_token with unknown kid raises error."""
         mock_jwks_cache_instance.get_key_by_kid.return_value = None
 
@@ -86,8 +99,12 @@ class TestJWTValidator:
 
     @pytest.mark.asyncio
     async def test_validate_token_with_wrong_issuer(
-        self, jwt_validator, token_wrong_issuer, user_jwt_claims, mock_jwks_cache_instance
-    ):
+        self,
+        jwt_validator: JWTValidator,
+        token_wrong_issuer: str,
+        user_jwt_claims: dict[str, Any],
+        mock_jwks_cache_instance: AsyncMock,
+    ) -> None:
         """Test validate_token with wrong issuer raises error."""
         import jwt
 
@@ -101,8 +118,11 @@ class TestJWTValidator:
 
     @pytest.mark.asyncio
     async def test_validate_token_with_wrong_audience(
-        self, jwt_validator, token_wrong_audience, mock_jwks_cache_instance
-    ):
+        self,
+        jwt_validator: JWTValidator,
+        token_wrong_audience: str,
+        mock_jwks_cache_instance: AsyncMock,
+    ) -> None:
         """Test validate_token with wrong audience raises error."""
         import jwt
 
@@ -114,8 +134,12 @@ class TestJWTValidator:
 
     @pytest.mark.asyncio
     async def test_validate_token_with_wrong_tenant(
-        self, jwt_validator, valid_user_token, user_jwt_claims, mock_jwks_cache_instance
-    ):
+        self,
+        jwt_validator: JWTValidator,
+        valid_user_token: str,
+        user_jwt_claims: dict[str, Any],
+        mock_jwks_cache_instance: AsyncMock,
+    ) -> None:
         """Test validate_token with wrong tenant ID raises error."""
         claims = user_jwt_claims.copy()
         claims["tid"] = "wrong-tenant-id"
@@ -135,8 +159,12 @@ class TestJWTValidator:
 
     @pytest.mark.asyncio
     async def test_validate_token_with_missing_required_claims(
-        self, jwt_validator, valid_user_token, user_jwt_claims, mock_jwks_cache_instance
-    ):
+        self,
+        jwt_validator: JWTValidator,
+        valid_user_token: str,
+        user_jwt_claims: dict[str, Any],
+        mock_jwks_cache_instance: AsyncMock,
+    ) -> None:
         """Test validate_token with missing required claims raises error."""
         claims = user_jwt_claims.copy()
         del claims["sub"]  # Remove required claim
@@ -156,8 +184,12 @@ class TestJWTValidator:
 
     @pytest.mark.asyncio
     async def test_validate_token_with_future_iat(
-        self, jwt_validator, valid_user_token, user_jwt_claims, mock_jwks_cache_instance
-    ):
+        self,
+        jwt_validator: JWTValidator,
+        valid_user_token: str,
+        user_jwt_claims: dict[str, Any],
+        mock_jwks_cache_instance: AsyncMock,
+    ) -> None:
         """Test validate_token with iat in future raises error."""
         claims = user_jwt_claims.copy()
         # Use time.time() for UTC epoch seconds to avoid timezone issues
@@ -176,7 +208,9 @@ class TestJWTValidator:
 
             assert "future" in str(exc_info.value).lower()
 
-    def test_sanitize_claims_removes_sensitive_data(self, jwt_validator, user_jwt_claims):
+    def test_sanitize_claims_removes_sensitive_data(
+        self, jwt_validator: JWTValidator, user_jwt_claims: dict[str, Any]
+    ) -> None:
         """Test _sanitize_claims removes sensitive claims."""
         claims = user_jwt_claims.copy()
         claims["uti"] = "sensitive-data"

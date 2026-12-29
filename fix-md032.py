@@ -76,7 +76,7 @@ def fix_md032(filepath: Path) -> tuple[int, bool]:
     return violations_fixed, modified
 
 
-def main():
+def main() -> None:
     """Fix MD032 in all markdown files."""
     repo_root = Path(__file__).parent
 

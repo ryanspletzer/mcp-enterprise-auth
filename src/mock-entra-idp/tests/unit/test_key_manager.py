@@ -9,7 +9,7 @@ from app.crypto.key_manager import KeyManager
 class TestKeyManager:
     """Test KeyManager functionality."""
 
-    def test_initialization(self):
+    def test_initialization(self) -> None:
         """Test key manager initializes with default key."""
         km = KeyManager()
 
@@ -17,7 +17,7 @@ class TestKeyManager:
         assert len(km.keys) == 1
         assert km.current_kid in km.keys
 
-    def test_get_current_signing_key(self):
+    def test_get_current_signing_key(self) -> None:
         """Test getting current signing key."""
         km = KeyManager()
 
@@ -28,7 +28,7 @@ class TestKeyManager:
         assert kid == km.current_kid
         assert b"BEGIN PRIVATE KEY" in private_key_pem
 
-    def test_get_jwks(self):
+    def test_get_jwks(self) -> None:
         """Test JWKS generation."""
         km = KeyManager()
 
@@ -46,7 +46,7 @@ class TestKeyManager:
         assert "n" in jwk  # Modulus
         assert "e" in jwk  # Exponent
 
-    def test_rotate_key(self):
+    def test_rotate_key(self) -> None:
         """Test key rotation."""
         km = KeyManager()
 
@@ -59,7 +59,7 @@ class TestKeyManager:
         assert old_kid in km.keys
         assert new_kid in km.keys
 
-    def test_jwks_after_rotation(self):
+    def test_jwks_after_rotation(self) -> None:
         """Test JWKS contains both keys after rotation."""
         km = KeyManager()
 

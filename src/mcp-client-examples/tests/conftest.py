@@ -15,6 +15,7 @@ import secrets
 import sys
 from base64 import urlsafe_b64encode
 from pathlib import Path
+from types import ModuleType
 from typing import Any
 from unittest.mock import MagicMock
 
@@ -26,7 +27,7 @@ from httpx import Response
 # ============================================================================
 
 
-def load_client_module(module_name: str, client_dir: str):
+def load_client_module(module_name: str, client_dir: str) -> ModuleType:
     """
     Dynamically load a client module with a unique name to avoid caching conflicts.
 
@@ -55,61 +56,61 @@ def load_client_module(module_name: str, client_dir: str):
 
 
 @pytest.fixture(scope="session")
-def public_client_with_client_id_module():
+def public_client_with_client_id_module() -> ModuleType:
     """Dynamically load the public-client-with-client-id module."""
     return load_client_module("mcp_public_client_with_creds", "public-client-with-client-id")
 
 
 @pytest.fixture(scope="session")
-def MCPPublicClientWithCreds(public_client_with_client_id_module):
+def MCPPublicClientWithCreds(public_client_with_client_id_module: ModuleType) -> type[Any]:
     """Get MCPPublicClientWithCreds class from dynamically loaded module."""
     return public_client_with_client_id_module.MCPPublicClientWithCreds
 
 
 @pytest.fixture(scope="session")
-def OAuthCallbackHandlerWithCreds(public_client_with_client_id_module):
+def OAuthCallbackHandlerWithCreds(public_client_with_client_id_module: ModuleType) -> type[Any]:
     """Get OAuthCallbackHandler class from public-client-with-client-id module."""
     return public_client_with_client_id_module.OAuthCallbackHandler
 
 
 @pytest.fixture(scope="session")
-def public_client_without_client_id_module():
+def public_client_without_client_id_module() -> ModuleType:
     """Dynamically load the public-client-without-client-id module."""
     return load_client_module("mcp_public_client_no_creds", "public-client-without-client-id")
 
 
 @pytest.fixture(scope="session")
-def MCPPublicClient(public_client_without_client_id_module):
+def MCPPublicClient(public_client_without_client_id_module: ModuleType) -> type[Any]:
     """Get MCPPublicClient class from dynamically loaded module."""
     return public_client_without_client_id_module.MCPPublicClient
 
 
 @pytest.fixture(scope="session")
-def OAuthCallbackHandler(public_client_without_client_id_module):
+def OAuthCallbackHandler(public_client_without_client_id_module: ModuleType) -> type[Any]:
     """Get OAuthCallbackHandler class from public-client-without-client-id module."""
     return public_client_without_client_id_module.OAuthCallbackHandler
 
 
 @pytest.fixture(scope="session")
-def confidential_client_module():
+def confidential_client_module() -> ModuleType:
     """Dynamically load the confidential-client module."""
     return load_client_module("mcp_confidential_client", "confidential-client")
 
 
 @pytest.fixture(scope="session")
-def MCPConfidentialClient(confidential_client_module):
+def MCPConfidentialClient(confidential_client_module: ModuleType) -> type[Any]:
     """Get MCPConfidentialClient class from dynamically loaded module."""
     return confidential_client_module.MCPConfidentialClient
 
 
 @pytest.fixture(scope="session")
-def service_principal_module():
+def service_principal_module() -> ModuleType:
     """Dynamically load the service-principal module."""
     return load_client_module("mcp_service_principal_client", "service-principal")
 
 
 @pytest.fixture(scope="session")
-def MCPServicePrincipalClient(service_principal_module):
+def MCPServicePrincipalClient(service_principal_module: ModuleType) -> type[Any]:
     """Get MCPServicePrincipalClient class from dynamically loaded module."""
     return service_principal_module.MCPServicePrincipalClient
 
@@ -385,7 +386,7 @@ def mock_error_callback_url(test_config: dict[str, str]) -> str:
 
 
 @pytest.fixture
-def mock_webbrowser_open(monkeypatch):
+def mock_webbrowser_open(monkeypatch: pytest.MonkeyPatch) -> MagicMock:
     """Mock webbrowser.open to prevent browser from opening in tests."""
     mock_open = MagicMock()
     monkeypatch.setattr("webbrowser.open", mock_open)
@@ -393,7 +394,7 @@ def mock_webbrowser_open(monkeypatch):
 
 
 @pytest.fixture
-def mock_time(monkeypatch):
+def mock_time(monkeypatch: pytest.MonkeyPatch) -> MagicMock:
     """Mock time.time() for token expiration testing."""
     mock_time_func = MagicMock(return_value=1705500000)
     monkeypatch.setattr("time.time", mock_time_func)
@@ -406,7 +407,7 @@ def mock_time(monkeypatch):
 
 
 @pytest.fixture
-def mock_env_vars(monkeypatch, test_config: dict[str, str]):
+def mock_env_vars(monkeypatch: pytest.MonkeyPatch, test_config: dict[str, str]) -> dict[str, str]:
     """Set mock environment variables for client configuration."""
     monkeypatch.setenv("CLIENT_ID", test_config["client_id"])
     monkeypatch.setenv("CLIENT_SECRET", test_config["client_secret"])

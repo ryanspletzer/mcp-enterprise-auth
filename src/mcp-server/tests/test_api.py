@@ -1,5 +1,6 @@
 """Tests for API endpoints."""
 
+from typing import Any
 from unittest.mock import patch
 
 import pytest
@@ -11,13 +12,13 @@ from fastapi.testclient import TestClient
 class TestHealthEndpoints:
     """Test health check endpoints."""
 
-    def test_health_endpoint(self, client: TestClient):
+    def test_health_endpoint(self, client: TestClient) -> None:
         """Test /health endpoint."""
         response = client.get("/health")
         assert response.status_code == 200
         assert response.json() == {"status": "healthy"}
 
-    def test_readiness_endpoint(self, client: TestClient):
+    def test_readiness_endpoint(self, client: TestClient) -> None:
         """Test /ready endpoint."""
         response = client.get("/ready")
         assert response.status_code == 200
@@ -25,7 +26,7 @@ class TestHealthEndpoints:
         assert "status" in data
         assert data["status"] == "ready"
 
-    def test_root_endpoint(self, client: TestClient):
+    def test_root_endpoint(self, client: TestClient) -> None:
         """Test / endpoint."""
         response = client.get("/")
         assert response.status_code == 200
@@ -41,7 +42,12 @@ class TestHealthEndpoints:
 class TestDCREndpoints:
     """Test DCR endpoints."""
 
-    def test_dcr_register_vscode(self, client: TestClient, vscode_dcr_request, vscode_user_agent):
+    def test_dcr_register_vscode(
+        self,
+        client: TestClient,
+        vscode_dcr_request: dict[str, Any],
+        vscode_user_agent: dict[str, str],
+    ) -> None:
         """Test DCR registration for VS Code."""
         response = client.post(
             "/dcr/register",
@@ -59,8 +65,11 @@ class TestDCREndpoints:
         assert data["require_pkce"] is True
 
     def test_dcr_register_claude_code(
-        self, client: TestClient, claude_code_dcr_request, claude_code_user_agent
-    ):
+        self,
+        client: TestClient,
+        claude_code_dcr_request: dict[str, Any],
+        claude_code_user_agent: dict[str, str],
+    ) -> None:
         """Test DCR registration for Claude Code."""
         response = client.post(
             "/dcr/register",
@@ -72,7 +81,7 @@ class TestDCREndpoints:
         data = response.json()
         assert data["client_id"] == "claude-code-client-id"
 
-    def test_dcr_register_without_redirect_uris(self, client: TestClient):
+    def test_dcr_register_without_redirect_uris(self, client: TestClient) -> None:
         """Test DCR registration without redirect_uris fails."""
         response = client.post(
             "/dcr/register",
@@ -81,7 +90,7 @@ class TestDCREndpoints:
 
         assert response.status_code == 422  # Validation error
 
-    def test_dcr_register_with_empty_redirect_uris(self, client: TestClient):
+    def test_dcr_register_with_empty_redirect_uris(self, client: TestClient) -> None:
         """Test DCR registration with empty redirect_uris fails."""
         response = client.post(
             "/dcr/register",
@@ -90,7 +99,7 @@ class TestDCREndpoints:
 
         assert response.status_code == 422  # Validation error
 
-    def test_dcr_get_client_info_not_implemented(self, client: TestClient):
+    def test_dcr_get_client_info_not_implemented(self, client: TestClient) -> None:
         """Test GET /dcr/clients/{client_id} is not implemented."""
         response = client.get("/dcr/clients/some-client-id")
 
@@ -106,12 +115,12 @@ class TestDCREndpoints:
 class TestProtectedEndpoints:
     """Test protected API endpoints."""
 
-    def test_me_endpoint_without_auth(self, client: TestClient):
+    def test_me_endpoint_without_auth(self, client: TestClient) -> None:
         """Test /api/me without authentication fails."""
         response = client.get("/api/me")
         assert response.status_code == 401
 
-    def test_me_endpoint_with_invalid_token(self, client: TestClient):
+    def test_me_endpoint_with_invalid_token(self, client: TestClient) -> None:
         """Test /api/me with invalid token fails."""
         response = client.get(
             "/api/me",
@@ -119,15 +128,15 @@ class TestProtectedEndpoints:
         )
         assert response.status_code == 401
 
-    def test_me_endpoint_with_mock_auth(self, client: TestClient):
+    def test_me_endpoint_with_mock_auth(self, client: TestClient) -> None:
         """Test /api/me with mock auth enabled."""
         # This test requires ENABLE_MOCK_AUTH=true
         # We'll skip it in normal runs
         pytest.skip("Mock auth must be enabled for this test")
 
     def test_me_endpoint_with_valid_user_token(
-        self, client: TestClient, valid_user_token, user_jwt_claims
-    ):
+        self, client: TestClient, valid_user_token: str, user_jwt_claims: dict[str, Any]
+    ) -> None:
         """Test /api/me with valid user token."""
         # Mock JWT validation
         with (
@@ -156,7 +165,7 @@ class TestProtectedEndpoints:
 class TestCORS:
     """Test CORS configuration."""
 
-    def test_cors_preflight_request(self, client: TestClient):
+    def test_cors_preflight_request(self, client: TestClient) -> None:
         """Test CORS preflight OPTIONS request."""
         response = client.options(
             "/api/me",
@@ -169,7 +178,7 @@ class TestCORS:
         assert response.status_code == 200
         assert "access-control-allow-origin" in response.headers
 
-    def test_cors_headers_on_response(self, client: TestClient):
+    def test_cors_headers_on_response(self, client: TestClient) -> None:
         """Test CORS headers are present on response."""
         response = client.get(
             "/",
@@ -187,14 +196,14 @@ class TestCORS:
 class TestRateLimiting:
     """Test rate limiting."""
 
-    def test_rate_limit_not_triggered_for_normal_use(self, client: TestClient):
+    def test_rate_limit_not_triggered_for_normal_use(self, client: TestClient) -> None:
         """Test rate limit is not triggered for normal requests."""
         # Make a few requests (below limit)
         for _ in range(3):
             response = client.get("/health")
             assert response.status_code == 200
 
-    def test_dcr_rate_limit(self, client: TestClient, vscode_dcr_request):
+    def test_dcr_rate_limit(self, client: TestClient, vscode_dcr_request: dict[str, Any]) -> None:
         """Test DCR endpoint has rate limiting."""
         # Note: This test may not work properly without Redis
         # and proper rate limiting configuration
@@ -206,14 +215,14 @@ class TestRateLimiting:
 class TestSwaggerUI:
     """Test Swagger UI endpoints."""
 
-    def test_swagger_ui_endpoint(self, client: TestClient):
+    def test_swagger_ui_endpoint(self, client: TestClient) -> None:
         """Test /docs endpoint."""
         response = client.get("/docs")
         assert response.status_code == 200
         # Should return HTML
         assert "text/html" in response.headers.get("content-type", "")
 
-    def test_openapi_json_endpoint(self, client: TestClient):
+    def test_openapi_json_endpoint(self, client: TestClient) -> None:
         """Test /openapi.json endpoint."""
         response = client.get("/openapi.json")
         assert response.status_code == 200

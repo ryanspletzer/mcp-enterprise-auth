@@ -25,11 +25,11 @@ from app.mcp.tools import _evaluate_expression, calculate
         ("  1 + 1  ", 2),
     ],
 )
-def test_evaluates_arithmetic(expression, expected):
+def test_evaluates_arithmetic(expression: str, expected: float) -> None:
     assert _evaluate_expression(expression) == expected
 
 
-def test_evaluates_float_functions():
+def test_evaluates_float_functions() -> None:
     assert math.isclose(_evaluate_expression("sin(pi / 2) + log(e)"), 2.0)
 
 
@@ -52,7 +52,7 @@ def test_evaluates_float_functions():
         "1 << 100",
     ],
 )
-def test_rejects_anything_but_arithmetic(expression):
+def test_rejects_anything_but_arithmetic(expression: str) -> None:
     with pytest.raises((ValueError, SyntaxError)):
         _evaluate_expression(expression)
 
@@ -61,18 +61,18 @@ def test_rejects_anything_but_arithmetic(expression):
     "expression",
     ["9 ** 9 ** 9", "pow(9, 9 ** 9)", "(9 ** 100) ** 100", "2 ** 101", "1 + " * 150 + "1"],
 )
-def test_rejects_expressions_that_could_exhaust_resources(expression):
+def test_rejects_expressions_that_could_exhaust_resources(expression: str) -> None:
     with pytest.raises(ValueError):
         _evaluate_expression(expression)
 
 
-def test_calculate_reports_result():
+def test_calculate_reports_result() -> None:
     response = calculate({"expression": "2 + 2"})
     assert response.isError is False
     assert response.content[0].text.startswith("Result: 4")
 
 
-def test_calculate_reports_rejected_expression_as_tool_error():
+def test_calculate_reports_rejected_expression_as_tool_error() -> None:
     response = calculate({"expression": "().__class__"})
     assert response.isError is True
     assert "Error evaluating expression" in response.content[0].text

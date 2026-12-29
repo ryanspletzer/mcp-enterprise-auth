@@ -9,9 +9,11 @@ Tests cover:
 - MCP API calls
 """
 
+from typing import Any
 from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
+from httpx import Response
 
 # ============================================================================
 # Client Initialization Tests
@@ -19,7 +21,7 @@ import pytest
 
 
 @pytest.mark.unit
-def test_client_initialization(test_config, MCPPublicClient):
+def test_client_initialization(test_config: dict[str, str], MCPPublicClient: type[Any]) -> None:
     """Test client initialization with configuration."""
     client = MCPPublicClient(
         mcp_server_url=test_config["mcp_server_url"],
@@ -35,7 +37,7 @@ def test_client_initialization(test_config, MCPPublicClient):
 
 
 @pytest.mark.unit
-def test_client_strips_trailing_slash(MCPPublicClient):
+def test_client_strips_trailing_slash(MCPPublicClient: type[Any]) -> None:
     """Test that client strips trailing slash from MCP server URL."""
     client = MCPPublicClient(mcp_server_url="http://localhost:8000/")
     assert client.mcp_server_url == "http://localhost:8000"
@@ -47,7 +49,7 @@ def test_client_strips_trailing_slash(MCPPublicClient):
 
 
 @pytest.mark.unit
-def test_generate_pkce_pair(MCPPublicClient):
+def test_generate_pkce_pair(MCPPublicClient: type[Any]) -> None:
     """Test PKCE code verifier and challenge generation."""
     client = MCPPublicClient(mcp_server_url="http://localhost:8000")
 
@@ -64,7 +66,7 @@ def test_generate_pkce_pair(MCPPublicClient):
 
 
 @pytest.mark.unit
-def test_pkce_pair_uniqueness(MCPPublicClient):
+def test_pkce_pair_uniqueness(MCPPublicClient: type[Any]) -> None:
     """Test that each PKCE generation produces unique values."""
     client = MCPPublicClient(mcp_server_url="http://localhost:8000")
 
@@ -83,8 +85,8 @@ def test_pkce_pair_uniqueness(MCPPublicClient):
 @pytest.mark.asyncio
 @pytest.mark.integration
 async def test_register_with_dcr_success(
-    test_config, mock_successful_dcr_response, MCPPublicClient
-):
+    test_config: dict[str, str], mock_successful_dcr_response: Response, MCPPublicClient: type[Any]
+) -> None:
     """Test successful DCR registration."""
     client = MCPPublicClient(
         mcp_server_url=test_config["mcp_server_url"],
@@ -114,7 +116,9 @@ async def test_register_with_dcr_success(
 
 @pytest.mark.asyncio
 @pytest.mark.integration
-async def test_register_with_dcr_failure(test_config, MCPPublicClient):
+async def test_register_with_dcr_failure(
+    test_config: dict[str, str], MCPPublicClient: type[Any]
+) -> None:
     """Test DCR registration failure."""
     client = MCPPublicClient(mcp_server_url=test_config["mcp_server_url"])
 
@@ -135,7 +139,9 @@ async def test_register_with_dcr_failure(test_config, MCPPublicClient):
 
 @pytest.mark.asyncio
 @pytest.mark.integration
-async def test_dcr_includes_user_agent(test_config, mock_successful_dcr_response, MCPPublicClient):
+async def test_dcr_includes_user_agent(
+    test_config: dict[str, str], mock_successful_dcr_response: Response, MCPPublicClient: type[Any]
+) -> None:
     """Test that DCR request includes User-Agent header."""
     user_agent = "Test-Client/1.0"
     client = MCPPublicClient(
@@ -164,13 +170,13 @@ async def test_dcr_includes_user_agent(test_config, mock_successful_dcr_response
 @pytest.mark.asyncio
 @pytest.mark.integration
 async def test_exchange_code_for_token_success(
-    test_config,
-    mock_authorization_code,
-    pkce_verifier,
-    mock_successful_token_response,
-    mock_user_token,
-    MCPPublicClient,
-):
+    test_config: dict[str, str],
+    mock_authorization_code: str,
+    pkce_verifier: str,
+    mock_successful_token_response: Response,
+    mock_user_token: str,
+    MCPPublicClient: type[Any],
+) -> None:
     """Test successful token exchange."""
     client = MCPPublicClient(mcp_server_url=test_config["mcp_server_url"])
     client.client_id = test_config["client_id"]
@@ -206,12 +212,12 @@ async def test_exchange_code_for_token_success(
 @pytest.mark.asyncio
 @pytest.mark.integration
 async def test_exchange_code_for_token_failure(
-    test_config,
-    mock_authorization_code,
-    pkce_verifier,
-    mock_failed_token_response,
-    MCPPublicClient,
-):
+    test_config: dict[str, str],
+    mock_authorization_code: str,
+    pkce_verifier: str,
+    mock_failed_token_response: Response,
+    MCPPublicClient: type[Any],
+) -> None:
     """Test failed token exchange."""
     client = MCPPublicClient(mcp_server_url=test_config["mcp_server_url"])
     client.client_id = test_config["client_id"]
@@ -239,11 +245,11 @@ async def test_exchange_code_for_token_failure(
 @pytest.mark.asyncio
 @pytest.mark.integration
 async def test_call_mcp_api_success(
-    test_config,
-    mock_user_token,
-    mock_successful_health_response,
-    MCPPublicClient,
-):
+    test_config: dict[str, str],
+    mock_user_token: str,
+    mock_successful_health_response: Response,
+    MCPPublicClient: type[Any],
+) -> None:
     """Test successful MCP API call."""
     client = MCPPublicClient(mcp_server_url=test_config["mcp_server_url"])
     client.access_token = mock_user_token
@@ -268,7 +274,7 @@ async def test_call_mcp_api_success(
 
 @pytest.mark.asyncio
 @pytest.mark.integration
-async def test_call_mcp_api_without_token(MCPPublicClient):
+async def test_call_mcp_api_without_token(MCPPublicClient: type[Any]) -> None:
     """Test MCP API call without access token raises exception."""
     client = MCPPublicClient(mcp_server_url="http://localhost:8000")
     # No token set
@@ -280,11 +286,11 @@ async def test_call_mcp_api_without_token(MCPPublicClient):
 @pytest.mark.asyncio
 @pytest.mark.integration
 async def test_call_mcp_api_unauthorized(
-    test_config,
-    mock_user_token,
-    mock_unauthorized_response,
-    MCPPublicClient,
-):
+    test_config: dict[str, str],
+    mock_user_token: str,
+    mock_unauthorized_response: Response,
+    MCPPublicClient: type[Any],
+) -> None:
     """Test MCP API call with invalid token."""
     client = MCPPublicClient(mcp_server_url=test_config["mcp_server_url"])
     client.access_token = mock_user_token
@@ -301,11 +307,11 @@ async def test_call_mcp_api_unauthorized(
 @pytest.mark.asyncio
 @pytest.mark.integration
 async def test_call_mcp_api_with_post(
-    test_config,
-    mock_user_token,
-    mock_successful_health_response,
-    MCPPublicClient,
-):
+    test_config: dict[str, str],
+    mock_user_token: str,
+    mock_successful_health_response: Response,
+    MCPPublicClient: type[Any],
+) -> None:
     """Test MCP API call with POST method."""
     client = MCPPublicClient(mcp_server_url=test_config["mcp_server_url"])
     client.access_token = mock_user_token
@@ -329,7 +335,7 @@ async def test_call_mcp_api_with_post(
 
 
 @pytest.mark.unit
-def test_authorization_requires_dcr_first(MCPPublicClient):
+def test_authorization_requires_dcr_first(MCPPublicClient: type[Any]) -> None:
     """Test that client_id is not set until DCR is called."""
     client = MCPPublicClient(mcp_server_url="http://localhost:8000")
     # client_id not set (DCR not called)
@@ -346,7 +352,7 @@ def test_authorization_requires_dcr_first(MCPPublicClient):
 
 
 @pytest.mark.unit
-def test_callback_handler_imports(OAuthCallbackHandler):
+def test_callback_handler_imports(OAuthCallbackHandler: type[Any]) -> None:
     """Test that OAuthCallbackHandler is properly defined."""
     assert OAuthCallbackHandler is not None
     assert hasattr(OAuthCallbackHandler, "do_GET")
@@ -360,13 +366,13 @@ def test_callback_handler_imports(OAuthCallbackHandler):
 @pytest.mark.asyncio
 @pytest.mark.integration
 async def test_full_flow_dcr_to_token(
-    test_config,
-    mock_successful_dcr_response,
-    mock_successful_token_response,
-    mock_authorization_code,
-    mock_webbrowser_open,
-    MCPPublicClient,
-):
+    test_config: dict[str, str],
+    mock_successful_dcr_response: Response,
+    mock_successful_token_response: Response,
+    mock_authorization_code: str,
+    mock_webbrowser_open: MagicMock,
+    MCPPublicClient: type[Any],
+) -> None:
     """Test full flow from DCR registration to token acquisition."""
     client = MCPPublicClient(
         mcp_server_url=test_config["mcp_server_url"],
@@ -393,11 +399,11 @@ async def test_full_flow_dcr_to_token(
 @pytest.mark.asyncio
 @pytest.mark.integration
 async def test_full_flow_with_api_call(
-    test_config,
-    mock_user_token,
-    mock_successful_me_response_user,
-    MCPPublicClient,
-):
+    test_config: dict[str, str],
+    mock_user_token: str,
+    mock_successful_me_response_user: Response,
+    MCPPublicClient: type[Any],
+) -> None:
     """Test full flow including MCP API call."""
     client = MCPPublicClient(mcp_server_url=test_config["mcp_server_url"])
     client.access_token = mock_user_token

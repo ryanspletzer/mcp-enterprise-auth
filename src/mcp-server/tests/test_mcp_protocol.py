@@ -9,9 +9,12 @@ Tests cover:
 - Error handling
 """
 
+from collections.abc import Iterator
+from typing import Any
 from unittest.mock import AsyncMock, patch
 
 import pytest
+from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
 from app.main import create_app
@@ -19,25 +22,25 @@ from app.mcp.models import MCP_PROTOCOL_VERSION
 
 
 @pytest.fixture
-def app():
+def app() -> FastAPI:
     """Create test application."""
     return create_app()
 
 
 @pytest.fixture
-def client(app):
+def client(app: FastAPI) -> TestClient:
     """Create test client."""
     return TestClient(app)
 
 
 @pytest.fixture
-def auth_headers(valid_user_token):
+def auth_headers(valid_user_token: str) -> dict[str, str]:
     """Headers with valid authentication token."""
     return {"Authorization": f"Bearer {valid_user_token}"}
 
 
 @pytest.fixture
-def mock_jwt_validation(user_jwt_claims):
+def mock_jwt_validation(user_jwt_claims: dict[str, Any]) -> Iterator[AsyncMock]:
     """Mock JWT validation to accept test tokens."""
     with patch(
         "app.auth.jwt_validator.JWTValidator.validate_token", new_callable=AsyncMock
@@ -53,7 +56,9 @@ def mock_jwt_validation(user_jwt_claims):
 
 @pytest.mark.mcp
 @pytest.mark.integration
-def test_initialize_success(client, auth_headers, mock_jwt_validation):
+def test_initialize_success(
+    client: TestClient, auth_headers: dict[str, str], mock_jwt_validation: AsyncMock
+) -> None:
     """Test successful MCP initialization."""
     request_data = {
         "protocolVersion": MCP_PROTOCOL_VERSION,
@@ -83,7 +88,7 @@ def test_initialize_success(client, auth_headers, mock_jwt_validation):
 
 @pytest.mark.mcp
 @pytest.mark.integration
-def test_initialize_without_auth(client):
+def test_initialize_without_auth(client: TestClient) -> None:
     """Test initialize without authentication fails."""
     request_data = {
         "protocolVersion": MCP_PROTOCOL_VERSION,
@@ -98,7 +103,9 @@ def test_initialize_without_auth(client):
 
 @pytest.mark.mcp
 @pytest.mark.integration
-def test_initialize_different_protocol_version(client, auth_headers, mock_jwt_validation):
+def test_initialize_different_protocol_version(
+    client: TestClient, auth_headers: dict[str, str], mock_jwt_validation: AsyncMock
+) -> None:
     """Test initialize with different protocol version (should still work)."""
     request_data = {
         "protocolVersion": "2023-01-01",  # Different version
@@ -121,7 +128,9 @@ def test_initialize_different_protocol_version(client, auth_headers, mock_jwt_va
 
 @pytest.mark.mcp
 @pytest.mark.integration
-def test_tools_list_success(client, auth_headers, mock_jwt_validation):
+def test_tools_list_success(
+    client: TestClient, auth_headers: dict[str, str], mock_jwt_validation: AsyncMock
+) -> None:
     """Test listing tools."""
     response = client.post("/mcp/tools/list", json={}, headers=auth_headers)
 
@@ -141,7 +150,9 @@ def test_tools_list_success(client, auth_headers, mock_jwt_validation):
 
 @pytest.mark.mcp
 @pytest.mark.integration
-def test_tools_list_contains_expected_tools(client, auth_headers, mock_jwt_validation):
+def test_tools_list_contains_expected_tools(
+    client: TestClient, auth_headers: dict[str, str], mock_jwt_validation: AsyncMock
+) -> None:
     """Test that tools list contains expected built-in tools."""
     response = client.post("/mcp/tools/list", json={}, headers=auth_headers)
 
@@ -161,7 +172,9 @@ def test_tools_list_contains_expected_tools(client, auth_headers, mock_jwt_valid
 
 @pytest.mark.mcp
 @pytest.mark.integration
-def test_tool_call_get_weather(client, auth_headers, mock_jwt_validation):
+def test_tool_call_get_weather(
+    client: TestClient, auth_headers: dict[str, str], mock_jwt_validation: AsyncMock
+) -> None:
     """Test calling get_weather tool."""
     request_data = {
         "name": "get_weather",
@@ -185,7 +198,9 @@ def test_tool_call_get_weather(client, auth_headers, mock_jwt_validation):
 
 @pytest.mark.mcp
 @pytest.mark.integration
-def test_tool_call_calculate(client, auth_headers, mock_jwt_validation):
+def test_tool_call_calculate(
+    client: TestClient, auth_headers: dict[str, str], mock_jwt_validation: AsyncMock
+) -> None:
     """Test calling calculate tool."""
     request_data = {
         "name": "calculate",
@@ -205,7 +220,9 @@ def test_tool_call_calculate(client, auth_headers, mock_jwt_validation):
 
 @pytest.mark.mcp
 @pytest.mark.integration
-def test_tool_call_echo(client, auth_headers, mock_jwt_validation):
+def test_tool_call_echo(
+    client: TestClient, auth_headers: dict[str, str], mock_jwt_validation: AsyncMock
+) -> None:
     """Test calling echo tool."""
     request_data = {
         "name": "echo",
@@ -227,7 +244,9 @@ def test_tool_call_echo(client, auth_headers, mock_jwt_validation):
 
 @pytest.mark.mcp
 @pytest.mark.integration
-def test_tool_call_unknown_tool(client, auth_headers, mock_jwt_validation):
+def test_tool_call_unknown_tool(
+    client: TestClient, auth_headers: dict[str, str], mock_jwt_validation: AsyncMock
+) -> None:
     """Test calling unknown tool returns error response."""
     request_data = {
         "name": "unknown_tool",
@@ -245,7 +264,9 @@ def test_tool_call_unknown_tool(client, auth_headers, mock_jwt_validation):
 
 @pytest.mark.mcp
 @pytest.mark.integration
-def test_tool_call_invalid_arguments(client, auth_headers, mock_jwt_validation):
+def test_tool_call_invalid_arguments(
+    client: TestClient, auth_headers: dict[str, str], mock_jwt_validation: AsyncMock
+) -> None:
     """Test calling tool with invalid arguments."""
     request_data = {
         "name": "calculate",
@@ -268,7 +289,9 @@ def test_tool_call_invalid_arguments(client, auth_headers, mock_jwt_validation):
 
 @pytest.mark.mcp
 @pytest.mark.integration
-def test_resources_list_success(client, auth_headers, mock_jwt_validation):
+def test_resources_list_success(
+    client: TestClient, auth_headers: dict[str, str], mock_jwt_validation: AsyncMock
+) -> None:
     """Test listing resources."""
     response = client.post("/mcp/resources/list", json={}, headers=auth_headers)
 
@@ -288,7 +311,9 @@ def test_resources_list_success(client, auth_headers, mock_jwt_validation):
 
 @pytest.mark.mcp
 @pytest.mark.integration
-def test_resources_list_contains_expected_resources(client, auth_headers, mock_jwt_validation):
+def test_resources_list_contains_expected_resources(
+    client: TestClient, auth_headers: dict[str, str], mock_jwt_validation: AsyncMock
+) -> None:
     """Test that resources list contains expected resources."""
     response = client.post("/mcp/resources/list", json={}, headers=auth_headers)
 
@@ -305,7 +330,9 @@ def test_resources_list_contains_expected_resources(client, auth_headers, mock_j
 
 @pytest.mark.mcp
 @pytest.mark.integration
-def test_resource_read_success(client, auth_headers, mock_jwt_validation):
+def test_resource_read_success(
+    client: TestClient, auth_headers: dict[str, str], mock_jwt_validation: AsyncMock
+) -> None:
     """Test reading a resource."""
     request_data = {
         "uri": "resource://documents/readme",
@@ -327,7 +354,9 @@ def test_resource_read_success(client, auth_headers, mock_jwt_validation):
 
 @pytest.mark.mcp
 @pytest.mark.integration
-def test_resource_read_json_resource(client, auth_headers, mock_jwt_validation):
+def test_resource_read_json_resource(
+    client: TestClient, auth_headers: dict[str, str], mock_jwt_validation: AsyncMock
+) -> None:
     """Test reading a JSON resource."""
     request_data = {
         "uri": "resource://config/server-info",
@@ -345,7 +374,9 @@ def test_resource_read_json_resource(client, auth_headers, mock_jwt_validation):
 
 @pytest.mark.mcp
 @pytest.mark.integration
-def test_resource_read_unknown_resource(client, auth_headers, mock_jwt_validation):
+def test_resource_read_unknown_resource(
+    client: TestClient, auth_headers: dict[str, str], mock_jwt_validation: AsyncMock
+) -> None:
     """Test reading unknown resource."""
     request_data = {
         "uri": "resource://unknown/resource",
@@ -363,7 +394,9 @@ def test_resource_read_unknown_resource(client, auth_headers, mock_jwt_validatio
 
 @pytest.mark.mcp
 @pytest.mark.integration
-def test_prompts_list_success(client, auth_headers, mock_jwt_validation):
+def test_prompts_list_success(
+    client: TestClient, auth_headers: dict[str, str], mock_jwt_validation: AsyncMock
+) -> None:
     """Test listing prompts."""
     response = client.post("/mcp/prompts/list", json={}, headers=auth_headers)
 
@@ -383,7 +416,9 @@ def test_prompts_list_success(client, auth_headers, mock_jwt_validation):
 
 @pytest.mark.mcp
 @pytest.mark.integration
-def test_prompts_list_contains_expected_prompts(client, auth_headers, mock_jwt_validation):
+def test_prompts_list_contains_expected_prompts(
+    client: TestClient, auth_headers: dict[str, str], mock_jwt_validation: AsyncMock
+) -> None:
     """Test that prompts list contains expected prompts."""
     response = client.post("/mcp/prompts/list", json={}, headers=auth_headers)
 
@@ -401,7 +436,9 @@ def test_prompts_list_contains_expected_prompts(client, auth_headers, mock_jwt_v
 
 @pytest.mark.mcp
 @pytest.mark.integration
-def test_prompt_get_greeting(client, auth_headers, mock_jwt_validation):
+def test_prompt_get_greeting(
+    client: TestClient, auth_headers: dict[str, str], mock_jwt_validation: AsyncMock
+) -> None:
     """Test getting greeting prompt."""
     request_data = {
         "name": "greeting",
@@ -425,7 +462,9 @@ def test_prompt_get_greeting(client, auth_headers, mock_jwt_validation):
 
 @pytest.mark.mcp
 @pytest.mark.integration
-def test_prompt_get_weather_query(client, auth_headers, mock_jwt_validation):
+def test_prompt_get_weather_query(
+    client: TestClient, auth_headers: dict[str, str], mock_jwt_validation: AsyncMock
+) -> None:
     """Test getting weather query prompt."""
     request_data = {
         "name": "weather_query",
@@ -447,7 +486,9 @@ def test_prompt_get_weather_query(client, auth_headers, mock_jwt_validation):
 
 @pytest.mark.mcp
 @pytest.mark.integration
-def test_prompt_get_unknown_prompt(client, auth_headers, mock_jwt_validation):
+def test_prompt_get_unknown_prompt(
+    client: TestClient, auth_headers: dict[str, str], mock_jwt_validation: AsyncMock
+) -> None:
     """Test getting unknown prompt."""
     request_data = {
         "name": "unknown_prompt",
@@ -466,7 +507,7 @@ def test_prompt_get_unknown_prompt(client, auth_headers, mock_jwt_validation):
 
 @pytest.mark.mcp
 @pytest.mark.integration
-def test_mcp_health_check():
+def test_mcp_health_check() -> None:
     """Test MCP health check endpoint (no auth required)."""
     # Using client without auth
     app = create_app()
@@ -493,7 +534,9 @@ def test_mcp_health_check():
 
 @pytest.mark.mcp
 @pytest.mark.integration
-def test_complete_mcp_flow(client, auth_headers, mock_jwt_validation):
+def test_complete_mcp_flow(
+    client: TestClient, auth_headers: dict[str, str], mock_jwt_validation: AsyncMock
+) -> None:
     """Test complete MCP flow: initialize, list, call."""
     # Step 1: Initialize
     init_response = client.post(

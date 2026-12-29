@@ -11,9 +11,11 @@ Tests cover:
 - Client secret handling
 """
 
+from typing import Any
 from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
+from httpx import Response
 
 # ============================================================================
 # Client Initialization Tests
@@ -21,7 +23,9 @@ import pytest
 
 
 @pytest.mark.unit
-def test_client_initialization(test_config, MCPConfidentialClient):
+def test_client_initialization(
+    test_config: dict[str, str], MCPConfidentialClient: type[Any]
+) -> None:
     """Test client initialization with client secret."""
     client = MCPConfidentialClient(
         client_id=test_config["client_id"],
@@ -41,7 +45,9 @@ def test_client_initialization(test_config, MCPConfidentialClient):
 
 
 @pytest.mark.unit
-def test_client_constructs_endpoints(test_config, MCPConfidentialClient):
+def test_client_constructs_endpoints(
+    test_config: dict[str, str], MCPConfidentialClient: type[Any]
+) -> None:
     """Test that client constructs Entra ID endpoints correctly."""
     client = MCPConfidentialClient(
         client_id=test_config["client_id"],
@@ -61,7 +67,7 @@ def test_client_constructs_endpoints(test_config, MCPConfidentialClient):
 
 
 @pytest.mark.unit
-def test_generate_pkce_pair(MCPConfidentialClient):
+def test_generate_pkce_pair(MCPConfidentialClient: type[Any]) -> None:
     """Test PKCE generation (still recommended for confidential clients)."""
     client = MCPConfidentialClient(
         client_id="test-id",
@@ -86,14 +92,14 @@ def test_generate_pkce_pair(MCPConfidentialClient):
 @pytest.mark.asyncio
 @pytest.mark.integration
 async def test_exchange_code_for_token_with_client_auth(
-    test_config,
-    mock_authorization_code,
-    pkce_verifier,
-    mock_successful_token_response,
-    mock_user_token,
-    mock_refresh_token,
-    MCPConfidentialClient,
-):
+    test_config: dict[str, str],
+    mock_authorization_code: str,
+    pkce_verifier: str,
+    mock_successful_token_response: Response,
+    mock_user_token: str,
+    mock_refresh_token: str,
+    MCPConfidentialClient: type[Any],
+) -> None:
     """Test token exchange with client secret authentication."""
     client = MCPConfidentialClient(
         client_id=test_config["client_id"],
@@ -131,12 +137,12 @@ async def test_exchange_code_for_token_with_client_auth(
 @pytest.mark.asyncio
 @pytest.mark.integration
 async def test_exchange_code_for_token_failure(
-    test_config,
-    mock_authorization_code,
-    pkce_verifier,
-    mock_failed_token_response,
-    MCPConfidentialClient,
-):
+    test_config: dict[str, str],
+    mock_authorization_code: str,
+    pkce_verifier: str,
+    mock_failed_token_response: Response,
+    MCPConfidentialClient: type[Any],
+) -> None:
     """Test failed token exchange."""
     client = MCPConfidentialClient(
         client_id=test_config["client_id"],
@@ -165,12 +171,12 @@ async def test_exchange_code_for_token_failure(
 @pytest.mark.asyncio
 @pytest.mark.integration
 async def test_refresh_access_token_with_client_auth(
-    test_config,
-    mock_refresh_token,
-    mock_successful_token_response,
-    mock_user_token,
-    MCPConfidentialClient,
-):
+    test_config: dict[str, str],
+    mock_refresh_token: str,
+    mock_successful_token_response: Response,
+    mock_user_token: str,
+    MCPConfidentialClient: type[Any],
+) -> None:
     """Test token refresh with client secret authentication."""
     client = MCPConfidentialClient(
         client_id=test_config["client_id"],
@@ -205,7 +211,9 @@ async def test_refresh_access_token_with_client_auth(
 
 @pytest.mark.asyncio
 @pytest.mark.integration
-async def test_refresh_without_refresh_token(test_config, MCPConfidentialClient):
+async def test_refresh_without_refresh_token(
+    test_config: dict[str, str], MCPConfidentialClient: type[Any]
+) -> None:
     """Test refresh fails without refresh token."""
     client = MCPConfidentialClient(
         client_id=test_config["client_id"],
@@ -221,10 +229,10 @@ async def test_refresh_without_refresh_token(test_config, MCPConfidentialClient)
 @pytest.mark.asyncio
 @pytest.mark.integration
 async def test_refresh_with_invalid_secret(
-    test_config,
-    mock_refresh_token,
-    MCPConfidentialClient,
-):
+    test_config: dict[str, str],
+    mock_refresh_token: str,
+    MCPConfidentialClient: type[Any],
+) -> None:
     """Test refresh fails with invalid client secret."""
     client = MCPConfidentialClient(
         client_id=test_config["client_id"],
@@ -256,11 +264,11 @@ async def test_refresh_with_invalid_secret(
 @pytest.mark.asyncio
 @pytest.mark.integration
 async def test_call_mcp_api_success(
-    test_config,
-    mock_user_token,
-    mock_successful_health_response,
-    MCPConfidentialClient,
-):
+    test_config: dict[str, str],
+    mock_user_token: str,
+    mock_successful_health_response: Response,
+    MCPConfidentialClient: type[Any],
+) -> None:
     """Test successful MCP API call."""
     client = MCPConfidentialClient(
         client_id=test_config["client_id"],
@@ -282,7 +290,9 @@ async def test_call_mcp_api_success(
 
 @pytest.mark.asyncio
 @pytest.mark.integration
-async def test_call_mcp_api_without_token(test_config, MCPConfidentialClient):
+async def test_call_mcp_api_without_token(
+    test_config: dict[str, str], MCPConfidentialClient: type[Any]
+) -> None:
     """Test MCP API call without access token raises exception."""
     client = MCPConfidentialClient(
         client_id=test_config["client_id"],
@@ -301,7 +311,7 @@ async def test_call_mcp_api_without_token(test_config, MCPConfidentialClient):
 
 
 @pytest.mark.unit
-def test_client_secret_not_in_auth_url():
+def test_client_secret_not_in_auth_url() -> None:
     """Test that client secret is NEVER included in authorization URL."""
     # The authorization URL should only have client_id, not client_secret
     # This is tested implicitly - the authorize() method should only
@@ -310,7 +320,7 @@ def test_client_secret_not_in_auth_url():
 
 
 @pytest.mark.unit
-def test_client_secret_storage(MCPConfidentialClient):
+def test_client_secret_storage(MCPConfidentialClient: type[Any]) -> None:
     """Test that client secret is stored securely in memory."""
     client = MCPConfidentialClient(
         client_id="test-id",
@@ -336,11 +346,11 @@ def test_client_secret_storage(MCPConfidentialClient):
 @pytest.mark.asyncio
 @pytest.mark.integration
 async def test_full_flow_with_client_auth(
-    test_config,
-    mock_user_token,
-    mock_successful_me_response_user,
-    MCPConfidentialClient,
-):
+    test_config: dict[str, str],
+    mock_user_token: str,
+    mock_successful_me_response_user: Response,
+    MCPConfidentialClient: type[Any],
+) -> None:
     """Test full flow with client authentication."""
     client = MCPConfidentialClient(
         client_id=test_config["client_id"],
@@ -368,12 +378,12 @@ async def test_full_flow_with_client_auth(
 @pytest.mark.asyncio
 @pytest.mark.integration
 async def test_defense_in_depth_pkce_and_secret(
-    test_config,
-    mock_authorization_code,
-    pkce_verifier,
-    mock_successful_token_response,
-    MCPConfidentialClient,
-):
+    test_config: dict[str, str],
+    mock_authorization_code: str,
+    pkce_verifier: str,
+    mock_successful_token_response: Response,
+    MCPConfidentialClient: type[Any],
+) -> None:
     """Test that both PKCE and client secret are used (defense in depth)."""
     client = MCPConfidentialClient(
         client_id=test_config["client_id"],

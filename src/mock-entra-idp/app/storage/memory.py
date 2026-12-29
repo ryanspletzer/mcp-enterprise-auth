@@ -17,7 +17,7 @@ logger = structlog.get_logger(__name__)
 class InMemoryStorage(StorageBackend):
     """In-memory storage implementation."""
 
-    def __init__(self, settings: Settings):
+    def __init__(self, settings: Settings) -> None:
         """Initialize in-memory storage with pre-seeded data."""
         self.settings = settings
 

@@ -12,6 +12,8 @@ Requirements:
 - Playwright browsers installed (script handles this automatically)
 """
 
+from collections.abc import Callable
+
 import jwt
 import pytest
 from playwright.sync_api import Page
@@ -39,10 +41,10 @@ class TestPublicClientAuthCodePKCE:
         pkce_pair: PKCEPair,
         oauth_state: str,
         redirect_uri: str,
-        build_authorization_url,
-        wait_for_callback,
-        exchange_code_for_token,
-    ):
+        build_authorization_url: Callable[..., str],
+        wait_for_callback: Callable[..., AuthorizationResult],
+        exchange_code_for_token: Callable[..., TokenResult],
+    ) -> None:
         """Complete authorization code + PKCE flow with user sign-in.
 
         Steps:
@@ -135,10 +137,10 @@ class TestConfidentialClientAuthCode:
         pkce_pair: PKCEPair,
         oauth_state: str,
         redirect_uri: str,
-        build_authorization_url,
-        wait_for_callback,
-        exchange_code_for_token,
-    ):
+        build_authorization_url: Callable[..., str],
+        wait_for_callback: Callable[..., AuthorizationResult],
+        exchange_code_for_token: Callable[..., TokenResult],
+    ) -> None:
         """Complete authorization code flow with client secret.
 
         Uses PKCE as defense-in-depth even though client has a secret.
@@ -202,8 +204,8 @@ class TestServicePrincipalClientCredentials:
     def test_client_credentials_grant(
         self,
         entra_config: EntraConfig,
-        get_client_credentials_token,
-    ):
+        get_client_credentials_token: Callable[..., TokenResult],
+    ) -> None:
         """Obtain token using client credentials grant.
 
         This test does NOT require interactive sign-in - it uses
@@ -265,10 +267,10 @@ class TestTokenValidation:
         pkce_pair: PKCEPair,
         oauth_state: str,
         redirect_uri: str,
-        build_authorization_url,
-        wait_for_callback,
-        exchange_code_for_token,
-    ):
+        build_authorization_url: Callable[..., str],
+        wait_for_callback: Callable[..., AuthorizationResult],
+        exchange_code_for_token: Callable[..., TokenResult],
+    ) -> None:
         """Verify access token contains all required claims for MCP server.
 
         The MCP server validates these claims:
@@ -331,8 +333,8 @@ class TestErrorHandling:
         pkce_pair: PKCEPair,
         oauth_state: str,
         redirect_uri: str,
-        build_authorization_url,
-    ):
+        build_authorization_url: Callable[..., str],
+    ) -> None:
         """Test that cancelled sign-in is handled gracefully.
 
         If the user closes the browser or cancels, the test should

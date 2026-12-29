@@ -1,6 +1,7 @@
 """Pytest fixtures and configuration for MCP server tests."""
 
 import os
+from collections.abc import AsyncIterator, Callable
 from datetime import UTC, datetime, timedelta
 from typing import Any
 from unittest.mock import AsyncMock, MagicMock
@@ -8,6 +9,7 @@ from unittest.mock import AsyncMock, MagicMock
 import jwt
 import pytest
 from fastapi.testclient import TestClient
+from httpx import AsyncClient
 
 # Set test environment variables before importing app
 os.environ.update(
@@ -168,7 +170,7 @@ def expired_jwt_claims(user_jwt_claims: dict[str, Any]) -> dict[str, Any]:
 
 
 @pytest.fixture
-def create_jwt_token(private_key: str):
+def create_jwt_token(private_key: str) -> Callable[..., str]:
     """Factory fixture to create JWT tokens."""
 
     def _create_token(
@@ -191,19 +193,21 @@ def create_jwt_token(private_key: str):
 
 
 @pytest.fixture
-def valid_user_token(user_jwt_claims: dict[str, Any], create_jwt_token) -> str:
+def valid_user_token(user_jwt_claims: dict[str, Any], create_jwt_token: Callable[..., str]) -> str:
     """Valid user JWT token."""
     return create_jwt_token(user_jwt_claims)
 
 
 @pytest.fixture
-def valid_app_token(app_only_jwt_claims: dict[str, Any], create_jwt_token) -> str:
+def valid_app_token(
+    app_only_jwt_claims: dict[str, Any], create_jwt_token: Callable[..., str]
+) -> str:
     """Valid app-only JWT token."""
     return create_jwt_token(app_only_jwt_claims)
 
 
 @pytest.fixture
-def expired_token(expired_jwt_claims: dict[str, Any], create_jwt_token) -> str:
+def expired_token(expired_jwt_claims: dict[str, Any], create_jwt_token: Callable[..., str]) -> str:
     """Expired JWT token."""
     return create_jwt_token(expired_jwt_claims)
 
@@ -214,7 +218,7 @@ def expired_token(expired_jwt_claims: dict[str, Any], create_jwt_token) -> str:
 
 
 @pytest.fixture
-def mock_httpx_client():
+def mock_httpx_client() -> AsyncMock:
     """Mock httpx AsyncClient for JWKS fetching."""
     client = AsyncMock()
     response = MagicMock()
@@ -247,10 +251,8 @@ def client() -> TestClient:
 
 
 @pytest.fixture
-async def async_client():
+async def async_client() -> AsyncIterator[AsyncClient]:
     """Async FastAPI test client."""
-    from httpx import AsyncClient
-
     app = create_app()
     async with AsyncClient(app=app, base_url="http://test") as ac:
         yield ac
@@ -318,7 +320,7 @@ def claude_code_user_agent() -> dict[str, str]:
 
 
 @pytest.fixture
-def mock_jwks_cache(public_key: str, jwks_response: dict[str, Any]):
+def mock_jwks_cache(public_key: str, jwks_response: dict[str, Any]) -> AsyncMock:
     """Mock JWKS cache."""
     from unittest.mock import AsyncMock
 
@@ -348,7 +350,9 @@ def token_without_kid(user_jwt_claims: dict[str, Any], private_key: str) -> str:
 
 
 @pytest.fixture
-def token_wrong_issuer(user_jwt_claims: dict[str, Any], create_jwt_token) -> str:
+def token_wrong_issuer(
+    user_jwt_claims: dict[str, Any], create_jwt_token: Callable[..., str]
+) -> str:
     """JWT token with wrong issuer."""
     claims = user_jwt_claims.copy()
     claims["iss"] = "https://wrong-issuer.com"
@@ -356,7 +360,9 @@ def token_wrong_issuer(user_jwt_claims: dict[str, Any], create_jwt_token) -> str
 
 
 @pytest.fixture
-def token_wrong_audience(user_jwt_claims: dict[str, Any], create_jwt_token) -> str:
+def token_wrong_audience(
+    user_jwt_claims: dict[str, Any], create_jwt_token: Callable[..., str]
+) -> str:
     """JWT token with wrong audience."""
     claims = user_jwt_claims.copy()
     claims["aud"] = "wrong-audience"
@@ -364,7 +370,9 @@ def token_wrong_audience(user_jwt_claims: dict[str, Any], create_jwt_token) -> s
 
 
 @pytest.fixture
-def token_missing_scope(user_jwt_claims: dict[str, Any], create_jwt_token) -> str:
+def token_missing_scope(
+    user_jwt_claims: dict[str, Any], create_jwt_token: Callable[..., str]
+) -> str:
     """User token with insufficient scope."""
     claims = user_jwt_claims.copy()
     claims["scp"] = "other.scope"
@@ -372,7 +380,9 @@ def token_missing_scope(user_jwt_claims: dict[str, Any], create_jwt_token) -> st
 
 
 @pytest.fixture
-def token_missing_role(app_only_jwt_claims: dict[str, Any], create_jwt_token) -> str:
+def token_missing_role(
+    app_only_jwt_claims: dict[str, Any], create_jwt_token: Callable[..., str]
+) -> str:
     """App-only token with insufficient role."""
     claims = app_only_jwt_claims.copy()
     claims["roles"] = ["Other.Role"]

@@ -4,6 +4,8 @@ import jwt
 import pytest
 from fastapi.testclient import TestClient
 
+from app.config.settings import Settings
+
 
 @pytest.mark.integration
 class TestAuthorizationCodeFlow:
@@ -17,7 +19,7 @@ class TestAuthorizationCodeFlow:
         scope: str,
         state: str,
         code_challenge: str,
-    ):
+    ) -> None:
         """Test authorization endpoint renders login page."""
         response = client.get(
             "/oauth2/v2.0/authorize",
@@ -42,7 +44,7 @@ class TestAuthorizationCodeFlow:
         public_client_id: str,
         redirect_uri: str,
         scope: str,
-    ):
+    ) -> None:
         """Test authorization without PKCE fails for public client."""
         response = client.get(
             "/oauth2/v2.0/authorize",
@@ -65,7 +67,7 @@ class TestAuthorizationCodeFlow:
         client: TestClient,
         redirect_uri: str,
         scope: str,
-    ):
+    ) -> None:
         """Test authorization with unknown client fails."""
         response = client.get(
             "/oauth2/v2.0/authorize",
@@ -90,8 +92,8 @@ class TestTokenEndpoint:
         service_principal_client_id: str,
         service_principal_client_secret: str,
         scope: str,
-        test_settings,
-    ):
+        test_settings: Settings,
+    ) -> None:
         """Test client_credentials grant type."""
         response = client.post(
             "/oauth2/v2.0/token",
@@ -124,7 +126,7 @@ class TestTokenEndpoint:
         client: TestClient,
         service_principal_client_id: str,
         scope: str,
-    ):
+    ) -> None:
         """Test client_credentials with wrong secret fails."""
         response = client.post(
             "/oauth2/v2.0/token",
@@ -144,7 +146,7 @@ class TestTokenEndpoint:
         self,
         client: TestClient,
         public_client_id: str,
-    ):
+    ) -> None:
         """Test unsupported grant type fails."""
         response = client.post(
             "/oauth2/v2.0/token",
@@ -163,7 +165,7 @@ class TestTokenEndpoint:
 class TestJWKSEndpoint:
     """Test JWKS endpoint."""
 
-    def test_jwks_endpoint(self, client: TestClient):
+    def test_jwks_endpoint(self, client: TestClient) -> None:
         """Test JWKS endpoint returns public keys."""
         response = client.get("/discovery/v2.0/keys")
 
@@ -187,7 +189,7 @@ class TestJWKSEndpoint:
 class TestOIDCDiscovery:
     """Test OIDC discovery endpoint."""
 
-    def test_openid_configuration(self, client: TestClient, test_settings):
+    def test_openid_configuration(self, client: TestClient, test_settings: Settings) -> None:
         """Test OIDC discovery metadata."""
         response = client.get("/.well-known/openid-configuration")
 
@@ -211,7 +213,7 @@ class TestOIDCDiscovery:
 class TestHealthEndpoint:
     """Test health check endpoint."""
 
-    def test_health_check(self, client: TestClient):
+    def test_health_check(self, client: TestClient) -> None:
         """Test health check endpoint."""
         response = client.get("/health")
 

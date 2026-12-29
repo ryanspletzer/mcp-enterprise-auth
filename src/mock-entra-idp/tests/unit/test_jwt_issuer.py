@@ -12,7 +12,7 @@ from app.crypto.key_manager import KeyManager
 class TestJWTIssuer:
     """Test JWTIssuer functionality."""
 
-    def test_issue_user_token(self, jwt_issuer: JWTIssuer, test_settings: Settings):
+    def test_issue_user_token(self, jwt_issuer: JWTIssuer, test_settings: Settings) -> None:
         """Test issuing user (delegated) token."""
         token_data = jwt_issuer.issue_user_token(
             client_id="test-client",
@@ -56,7 +56,7 @@ class TestJWTIssuer:
         assert claims["ver"] == "2.0"
         assert "uti" in claims
 
-    def test_issue_app_token(self, jwt_issuer: JWTIssuer, test_settings: Settings):
+    def test_issue_app_token(self, jwt_issuer: JWTIssuer, test_settings: Settings) -> None:
         """Test issuing app-only token."""
         token_data = jwt_issuer.issue_app_token(
             client_id="test-sp-client",
@@ -87,7 +87,7 @@ class TestJWTIssuer:
         assert "preferred_username" not in claims
         assert "name" not in claims
 
-    def test_issue_refresh_token(self, jwt_issuer: JWTIssuer):
+    def test_issue_refresh_token(self, jwt_issuer: JWTIssuer) -> None:
         """Test issuing refresh token."""
         refresh_token = jwt_issuer.issue_refresh_token(
             client_id="test-client",
@@ -99,7 +99,7 @@ class TestJWTIssuer:
         assert isinstance(refresh_token, str)
         assert len(refresh_token) > 0
 
-    def test_token_has_kid_header(self, jwt_issuer: JWTIssuer, key_manager: KeyManager):
+    def test_token_has_kid_header(self, jwt_issuer: JWTIssuer, key_manager: KeyManager) -> None:
         """Test that issued tokens have kid in header."""
         token_data = jwt_issuer.issue_user_token(
             client_id="test-client",

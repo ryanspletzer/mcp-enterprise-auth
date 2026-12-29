@@ -11,9 +11,11 @@ Tests cover:
 """
 
 import time
+from typing import Any
 from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
+from httpx import Response
 
 # ============================================================================
 # Client Initialization Tests
@@ -21,7 +23,9 @@ import pytest
 
 
 @pytest.mark.unit
-def test_client_initialization(test_config, MCPServicePrincipalClient):
+def test_client_initialization(
+    test_config: dict[str, str], MCPServicePrincipalClient: type[Any]
+) -> None:
     """Test client initialization with service principal credentials."""
     client = MCPServicePrincipalClient(
         client_id=test_config["client_id"],
@@ -41,7 +45,9 @@ def test_client_initialization(test_config, MCPServicePrincipalClient):
 
 
 @pytest.mark.unit
-def test_client_constructs_token_endpoint(test_config, MCPServicePrincipalClient):
+def test_client_constructs_token_endpoint(
+    test_config: dict[str, str], MCPServicePrincipalClient: type[Any]
+) -> None:
     """Test that client constructs token endpoint correctly."""
     client = MCPServicePrincipalClient(
         client_id=test_config["client_id"],
@@ -64,12 +70,12 @@ def test_client_constructs_token_endpoint(test_config, MCPServicePrincipalClient
 @pytest.mark.asyncio
 @pytest.mark.integration
 async def test_acquire_token_success(
-    test_config,
-    mock_successful_app_token_response,
-    mock_app_token,
-    mock_time,
-    MCPServicePrincipalClient,
-):
+    test_config: dict[str, str],
+    mock_successful_app_token_response: Response,
+    mock_app_token: str,
+    mock_time: MagicMock,
+    MCPServicePrincipalClient: type[Any],
+) -> None:
     """Test successful app-only token acquisition."""
     client = MCPServicePrincipalClient(
         client_id=test_config["client_id"],
@@ -103,7 +109,9 @@ async def test_acquire_token_success(
 
 @pytest.mark.asyncio
 @pytest.mark.integration
-async def test_acquire_token_failure(test_config, MCPServicePrincipalClient):
+async def test_acquire_token_failure(
+    test_config: dict[str, str], MCPServicePrincipalClient: type[Any]
+) -> None:
     """Test failed token acquisition."""
     client = MCPServicePrincipalClient(
         client_id=test_config["client_id"],
@@ -129,10 +137,10 @@ async def test_acquire_token_failure(test_config, MCPServicePrincipalClient):
 @pytest.mark.asyncio
 @pytest.mark.integration
 async def test_acquire_token_sets_expiration(
-    test_config,
-    mock_successful_app_token_response,
-    MCPServicePrincipalClient,
-):
+    test_config: dict[str, str],
+    mock_successful_app_token_response: Response,
+    MCPServicePrincipalClient: type[Any],
+) -> None:
     """Test that token expiration is calculated correctly."""
     client = MCPServicePrincipalClient(
         client_id=test_config["client_id"],
@@ -164,11 +172,11 @@ async def test_acquire_token_sets_expiration(
 @pytest.mark.asyncio
 @pytest.mark.integration
 async def test_ensure_token_acquires_if_none(
-    test_config,
-    mock_successful_app_token_response,
-    mock_app_token,
-    MCPServicePrincipalClient,
-):
+    test_config: dict[str, str],
+    mock_successful_app_token_response: Response,
+    mock_app_token: str,
+    MCPServicePrincipalClient: type[Any],
+) -> None:
     """Test ensure_token acquires new token if none exists."""
     client = MCPServicePrincipalClient(
         client_id=test_config["client_id"],
@@ -193,10 +201,10 @@ async def test_ensure_token_acquires_if_none(
 @pytest.mark.asyncio
 @pytest.mark.integration
 async def test_ensure_token_uses_cached_token(
-    test_config,
-    mock_app_token,
-    MCPServicePrincipalClient,
-):
+    test_config: dict[str, str],
+    mock_app_token: str,
+    MCPServicePrincipalClient: type[Any],
+) -> None:
     """Test ensure_token uses cached token if not expired."""
     client = MCPServicePrincipalClient(
         client_id=test_config["client_id"],
@@ -227,11 +235,11 @@ async def test_ensure_token_uses_cached_token(
 @pytest.mark.asyncio
 @pytest.mark.integration
 async def test_ensure_token_refreshes_if_expiring_soon(
-    test_config,
-    mock_successful_app_token_response,
-    mock_app_token,
-    MCPServicePrincipalClient,
-):
+    test_config: dict[str, str],
+    mock_successful_app_token_response: Response,
+    mock_app_token: str,
+    MCPServicePrincipalClient: type[Any],
+) -> None:
     """Test ensure_token refreshes token if expiring within 5 minutes."""
     client = MCPServicePrincipalClient(
         client_id=test_config["client_id"],
@@ -263,11 +271,11 @@ async def test_ensure_token_refreshes_if_expiring_soon(
 @pytest.mark.asyncio
 @pytest.mark.integration
 async def test_ensure_token_refreshes_if_expired(
-    test_config,
-    mock_successful_app_token_response,
-    mock_app_token,
-    MCPServicePrincipalClient,
-):
+    test_config: dict[str, str],
+    mock_successful_app_token_response: Response,
+    mock_app_token: str,
+    MCPServicePrincipalClient: type[Any],
+) -> None:
     """Test ensure_token refreshes token if already expired."""
     client = MCPServicePrincipalClient(
         client_id=test_config["client_id"],
@@ -304,11 +312,11 @@ async def test_ensure_token_refreshes_if_expired(
 @pytest.mark.asyncio
 @pytest.mark.integration
 async def test_call_mcp_api_success(
-    test_config,
-    mock_app_token,
-    mock_successful_health_response,
-    MCPServicePrincipalClient,
-):
+    test_config: dict[str, str],
+    mock_app_token: str,
+    mock_successful_health_response: Response,
+    MCPServicePrincipalClient: type[Any],
+) -> None:
     """Test successful MCP API call with app-only token."""
     client = MCPServicePrincipalClient(
         client_id=test_config["client_id"],
@@ -340,12 +348,12 @@ async def test_call_mcp_api_success(
 @pytest.mark.asyncio
 @pytest.mark.integration
 async def test_call_mcp_api_auto_acquires_token(
-    test_config,
-    mock_successful_app_token_response,
-    mock_app_token,
-    mock_successful_health_response,
-    MCPServicePrincipalClient,
-):
+    test_config: dict[str, str],
+    mock_successful_app_token_response: Response,
+    mock_app_token: str,
+    mock_successful_health_response: Response,
+    MCPServicePrincipalClient: type[Any],
+) -> None:
     """Test MCP API call automatically acquires token if needed."""
     client = MCPServicePrincipalClient(
         client_id=test_config["client_id"],
@@ -377,11 +385,11 @@ async def test_call_mcp_api_auto_acquires_token(
 @pytest.mark.asyncio
 @pytest.mark.integration
 async def test_call_mcp_api_json_method(
-    test_config,
-    mock_app_token,
-    mock_successful_health_response,
-    MCPServicePrincipalClient,
-):
+    test_config: dict[str, str],
+    mock_app_token: str,
+    mock_successful_health_response: Response,
+    MCPServicePrincipalClient: type[Any],
+) -> None:
     """Test MCP API call with JSON body."""
     client = MCPServicePrincipalClient(
         client_id=test_config["client_id"],
@@ -413,7 +421,7 @@ async def test_call_mcp_api_json_method(
 
 
 @pytest.mark.unit
-def test_no_refresh_token_for_client_credentials():
+def test_no_refresh_token_for_client_credentials() -> None:
     """Test that Client Credentials flow does not provide refresh tokens."""
     # This is tested implicitly - the app_token_response fixture
     # does not include a refresh_token field
@@ -422,7 +430,7 @@ def test_no_refresh_token_for_client_credentials():
 
 
 @pytest.mark.unit
-def test_no_user_interaction_required():
+def test_no_user_interaction_required() -> None:
     """Test that service principal does not require user interaction."""
     # This is tested implicitly - there's no webbrowser.open or
     # callback server in the service principal client
@@ -437,12 +445,12 @@ def test_no_user_interaction_required():
 @pytest.mark.asyncio
 @pytest.mark.integration
 async def test_full_flow_token_and_api_call(
-    test_config,
-    mock_successful_app_token_response,
-    mock_app_token,
-    mock_successful_me_response_app,
-    MCPServicePrincipalClient,
-):
+    test_config: dict[str, str],
+    mock_successful_app_token_response: Response,
+    mock_app_token: str,
+    mock_successful_me_response_app: Response,
+    MCPServicePrincipalClient: type[Any],
+) -> None:
     """Test full flow from token acquisition to API call."""
     client = MCPServicePrincipalClient(
         client_id=test_config["client_id"],
@@ -473,12 +481,12 @@ async def test_full_flow_token_and_api_call(
 @pytest.mark.asyncio
 @pytest.mark.integration
 async def test_multiple_api_calls_with_token_caching(
-    test_config,
-    mock_successful_app_token_response,
-    mock_app_token,
-    mock_successful_health_response,
-    MCPServicePrincipalClient,
-):
+    test_config: dict[str, str],
+    mock_successful_app_token_response: Response,
+    mock_app_token: str,
+    mock_successful_health_response: Response,
+    MCPServicePrincipalClient: type[Any],
+) -> None:
     """Test multiple API calls use cached token."""
     client = MCPServicePrincipalClient(
         client_id=test_config["client_id"],

@@ -188,7 +188,7 @@ def fix_markdown_file(filepath: Path) -> tuple[int, int]:
     return total_blocks, fixed_blocks
 
 
-def main():
+def main() -> None:
     """Fix all markdown files in the repository."""
     repo_root = Path(__file__).parent
 
