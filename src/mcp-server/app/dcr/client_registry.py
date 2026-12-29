@@ -18,14 +18,18 @@ logger = get_logger(__name__)
 def _compile_wildcard_pattern(pattern: str) -> re.Pattern[str]:
     """Compile wildcard pattern to regex with caching.
 
+    A * stands for a port number: one to five ASCII digits. Everything
+    else in the pattern is literal, so the dots of a host match only dots.
+    Use the result with fullmatch, which, unlike match with a trailing $,
+    does not accept a newline after the URI.
+
     Args:
         pattern: Pattern with * wildcards (e.g., "http://localhost:*/callback")
 
     Returns:
         Compiled regex pattern
     """
-    pattern_regex = pattern.replace("*", r"\d+")
-    return re.compile(f"^{pattern_regex}$")
+    return re.compile("[0-9]{1,5}".join(re.escape(part) for part in pattern.split("*")))
 
 
 class ClientRegistry:
@@ -195,15 +199,13 @@ class ClientRegistry:
 
         allowed_patterns = client_info["redirect_uris"]
 
-        # Check exact matches
-        if redirect_uri in allowed_patterns:
-            return True, None
-
-        # Check wildcard patterns (e.g., http://localhost:*/callback)
         for pattern in allowed_patterns:
             if "*" in pattern:
-                compiled = _compile_wildcard_pattern(pattern)
-                if compiled.match(redirect_uri):
+                # Wildcard pattern (e.g., http://localhost:*/callback); the
+                # pattern itself, with a literal *, is not a valid URI
+                if _compile_wildcard_pattern(pattern).fullmatch(redirect_uri):
                     return True, None
+            elif redirect_uri == pattern:
+                return True, None
 
         return False, f"Redirect URI not allowed for {client_info['name']}"
