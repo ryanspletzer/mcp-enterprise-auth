@@ -36,8 +36,10 @@ class ClientDetector:
             re.compile(r"^claude://", re.IGNORECASE),
         ],
         ClientType.CLAUDE_CODE: [
-            re.compile(r"^http://localhost:\d+/callback$", re.IGNORECASE),
-            re.compile(r"^http://127\.0\.0\.1:\d+/callback$", re.IGNORECASE),
+            # A port is one to five ASCII digits (\d also matches other
+            # scripts' digits), and \Z, unlike $, refuses a trailing newline.
+            re.compile(r"^http://localhost:[0-9]{1,5}/callback\Z", re.IGNORECASE),
+            re.compile(r"^http://127\.0\.0\.1:[0-9]{1,5}/callback\Z", re.IGNORECASE),
         ],
         ClientType.CHATGPT: [
             re.compile(r"^https?://chat\.openai\.com", re.IGNORECASE),

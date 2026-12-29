@@ -35,6 +35,22 @@ class TestClientDetector:
         client_type = detector.detect(redirect_uri="http://localhost:8080/callback")
         assert client_type == ClientType.CLAUDE_CODE
 
+    @pytest.mark.parametrize(
+        "redirect_uri",
+        [
+            "http://localhost:8080/callback\n",
+            "http://localhost:٨٠٨٠/callback",
+            "http://127.0.0.1:123456/callback",
+            "http://127x0.0.1:8080/callback",
+            "http://localhost:/callback",
+        ],
+    )
+    def test_loopback_lookalike_is_not_claude_code(
+        self, detector: ClientDetector, redirect_uri: str
+    ) -> None:
+        """Test a URI that only resembles a loopback callback is not Claude Code."""
+        assert detector.detect(redirect_uri=redirect_uri) == ClientType.GENERIC
+
     def test_detect_chatgpt_by_redirect_uri(self, detector: ClientDetector) -> None:
         """Test ChatGPT detection by redirect URI."""
         client_type = detector.detect(redirect_uri="https://chat.openai.com/mcp/callback")
