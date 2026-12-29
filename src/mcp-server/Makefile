@@ -90,7 +90,7 @@ test-debug: check-uv ## Run tests with debugging output
 	uv run pytest -vv -s --log-cli-level=DEBUG
 
 clean: ## Clean up generated files
-	rm -rf __pycache__ .pytest_cache .mypy_cache htmlcov .coverage coverage.xml
+	rm -rf __pycache__ .pytest_cache htmlcov .coverage coverage.xml
 	find . -type d -name "__pycache__" -exec rm -rf {} + 2>/dev/null || true
 	find . -type f -name "*.pyc" -delete
 	find . -type f -name "*.pyo" -delete
@@ -100,9 +100,9 @@ clean: ## Clean up generated files
 clean-all: clean ## Clean everything including uv cache
 	uv cache clean
 
-lint: check-uv ## Run linters (ruff, mypy)
+lint: check-uv ## Run linters (ruff, ty)
 	uv run ruff check app tests
-	uv run mypy app
+	uv run ty check app
 
 format: check-uv ## Format code with ruff
 	uv run ruff format app tests
@@ -110,8 +110,8 @@ format: check-uv ## Format code with ruff
 format-check: check-uv ## Check if code is formatted correctly
 	uv run ruff format --check app tests
 
-typecheck: check-uv ## Run type checking with mypy
-	uv run mypy app
+typecheck: check-uv ## Run type checking with ty
+	uv run ty check app
 
 docker-build: ## Build Docker image
 	docker build -t mcp-server:latest .
@@ -134,7 +134,7 @@ ci-test: clean check-uv ## Run tests for CI/CD
 
 ci-lint: check-uv ## Run linters for CI/CD
 	uv run ruff check app tests
-	uv run mypy app
+	uv run ty check app
 
 ci-format-check: check-uv ## Check formatting for CI/CD
 	uv run ruff format --check app tests

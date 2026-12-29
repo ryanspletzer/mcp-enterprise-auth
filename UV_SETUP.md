@@ -166,7 +166,7 @@ uv run ruff format app tests
 make lint
 # or
 uv run ruff check app tests
-uv run mypy app
+uv run ty check app
 
 # All CI checks
 make ci

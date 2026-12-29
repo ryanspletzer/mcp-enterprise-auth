@@ -15,7 +15,7 @@ import operator
 import random
 import uuid
 from collections.abc import Callable
-from datetime import datetime
+from datetime import UTC, datetime
 from typing import Any
 
 import structlog
@@ -412,7 +412,8 @@ def get_current_time(arguments: dict[str, Any]) -> ToolCallResponse:
     format_type = arguments.get("format", "iso")
     timezone = arguments.get("timezone", "UTC")
 
-    now = datetime.utcnow()
+    # Naive UTC, as utcnow() returned, so the formats below stay the same.
+    now = datetime.now(UTC).replace(tzinfo=None)
 
     if format_type == "unix":
         result = f"Unix timestamp: {int(now.timestamp())}"

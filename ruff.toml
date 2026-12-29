@@ -24,7 +24,7 @@ select = [
 # serialise these enums, so the (str, Enum) classes are kept as they are.
 ignore = [
     "UP042", # (str, Enum) -> StrEnum would change str()/formatting of members
-    # An explicit Any is still a hint; mypy decides where Any is too loose.
+    # An explicit Any is still a hint; ty decides where Any is too loose.
     "ANN401", # typing.Any in a signature
 ]
 

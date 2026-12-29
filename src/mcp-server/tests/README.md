@@ -260,7 +260,7 @@ See `.github/workflows/ci.yml` for CI configuration.
 
 - **Python versions**: 3.11, 3.12
 - **Tests**: All tests with coverage
-- **Linting**: ruff, mypy
+- **Linting**: ruff, ty
 - **Security**: safety, bandit
 - **Docker**: Build verification
 

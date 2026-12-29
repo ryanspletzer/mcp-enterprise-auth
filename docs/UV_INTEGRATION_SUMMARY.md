@@ -149,7 +149,7 @@ make ci
 uv run pytest
 uv run python app/main.py
 uv run ruff format app
-uv run mypy app
+uv run ty check app
 
 # Add dependencies
 uv add requests
@@ -213,7 +213,7 @@ All make commands now use uv automatically:
 | `make install` | Install dependencies | `uv sync --all-extras` |
 | `make test` | Run tests | `uv run pytest` |
 | `make watch` | Watch mode | `uv run ptw` |
-| `make lint` | Run linters | `uv run ruff check/mypy` |
+| `make lint` | Run linters | `uv run ruff check`, `uv run ty check` |
 | `make format` | Format code | `uv run ruff format` |
 | `make run` | Run server | `uv run uvicorn` |
 | `make ci` | Full CI checks | Multiple `uv run` commands |
