@@ -1,5 +1,7 @@
 # MCP with Proper Enterprise Authentication
 
+[![CI](https://github.com/ryanspletzer/mcp-enterprise-auth/actions/workflows/ci.yml/badge.svg)](https://github.com/ryanspletzer/mcp-enterprise-auth/actions/workflows/ci.yml)
+
 A demonstration of proper enterprise authentication for Model Context Protocol (MCP) servers
 using Microsoft Entra ID (Azure AD) with OAuth 2.0 and OpenID Connect.
 
