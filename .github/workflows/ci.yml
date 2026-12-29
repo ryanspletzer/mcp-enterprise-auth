@@ -195,6 +195,41 @@ jobs:
       run: |
         uv run ruff format --check app tests
 
+  lint-client-examples:
+    name: Lint Client Examples
+    runs-on: ubuntu-latest
+
+    steps:
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      with:
+        persist-credentials: false
+
+    - name: Install uv
+      uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+      with:
+        version: ${{ env.UV_VERSION }}
+        enable-cache: true
+
+    - name: Set up Python
+      run: uv python install 3.11
+
+    - name: Install dependencies
+      working-directory: ./src/mcp-client-examples
+      run: |
+        uv sync --locked
+
+    # The repo-root fix-*.py scripts belong to no project, so this job's
+    # ruff covers them too.
+    - name: Run ruff check
+      working-directory: ./src/mcp-client-examples
+      run: |
+        uv run ruff check . ../../fix-markdown.py ../../fix-md031.py ../../fix-md032.py
+
+    - name: Check formatting with ruff
+      working-directory: ./src/mcp-client-examples
+      run: |
+        uv run ruff format --check . ../../fix-markdown.py ../../fix-md031.py ../../fix-md032.py
+
   security:
     name: Security Scan
     runs-on: ubuntu-latest
@@ -337,7 +372,7 @@ jobs:
   summary:
     name: CI Summary
     runs-on: ubuntu-latest
-    needs: [test, test-mock-idp, lint, lint-mock-idp, security, audit, docker, integration-test]
+    needs: [test, test-mock-idp, lint, lint-mock-idp, lint-client-examples, security, audit, docker, integration-test]
     if: always()
 
     steps:
@@ -347,6 +382,7 @@ jobs:
            [[ "${{ needs.test-mock-idp.result }}" == "success" ]] && \
            [[ "${{ needs.lint.result }}" == "success" ]] && \
            [[ "${{ needs.lint-mock-idp.result }}" == "success" ]] && \
+           [[ "${{ needs.lint-client-examples.result }}" == "success" ]] && \
            [[ "${{ needs.security.result }}" == "success" ]] && \
            [[ "${{ needs.audit.result }}" == "success" ]] && \
            [[ "${{ needs.docker.result }}" == "success" ]] && \
