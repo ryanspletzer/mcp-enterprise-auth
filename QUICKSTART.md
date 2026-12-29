@@ -150,7 +150,7 @@ curl http://localhost:8000/api/me \
 
 ## Step 4: Access Swagger UI
 
-Open in browser: http://localhost:8000/docs
+Open in browser: <http://localhost:8000/docs>
 
 You'll see interactive API documentation with all endpoints.
 
@@ -252,7 +252,7 @@ docker-compose down -v
 - Check logs: `docker-compose logs -f mcp-server`
 - Enable debug mode: Set `DEBUG_MODE=true` in `.env`
 - Review documentation: [AGENTS.md](./AGENTS.md) and [docs/](./docs/)
-- Check Swagger UI: http://localhost:8000/docs
+- Check Swagger UI: <http://localhost:8000/docs>
 
 ## Security Reminder
 

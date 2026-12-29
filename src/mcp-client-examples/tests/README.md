@@ -27,7 +27,7 @@ tests/
 ### Coverage by Component
 
 | Component | Unit Tests | Integration Tests | Total |
-|-----------|------------|-------------------|-------|
+| ----------- | ------------ | ------------------- | ------- |
 | public-client-without-client-id | 8 | 12 | 20 |
 | public-client-with-client-id | 10 | 15 | 25 |
 | confidential-client | 8 | 12 | 20 |
@@ -376,7 +376,7 @@ jobs:
 Target coverage levels:
 
 | Component | Target | Current |
-|-----------|--------|---------|
+| ----------- | -------- | --------- |
 | Client initialization | 100% | 100% |
 | PKCE generation | 100% | 100% |
 | Token exchange | 95% | 95%+ |
@@ -486,4 +486,4 @@ async def test_feature_name_success(
 
 ---
 
-**Test Coverage: 90%+ | 90+ Tests | All OAuth Flows Covered**
+**Test Coverage:** 90%+ | 90+ Tests | All OAuth Flows Covered

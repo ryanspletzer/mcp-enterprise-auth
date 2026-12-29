@@ -19,6 +19,9 @@ supporting scenarios like multi-tenant deployments or federated authentication.
 
 ## Sequence Diagram
 
+<!-- A Mermaid statement ends at the newline, so these lines cannot wrap. -->
+<!-- markdownlint-disable MD013 -->
+
 ```mermaid
 sequenceDiagram
     participant MCP Client
@@ -54,11 +57,13 @@ sequenceDiagram
     Note over MCP Client: Continue with appropriate OAuth flow
 ```
 
+<!-- markdownlint-enable MD013 -->
+
 ## Metadata Endpoint
 
 ### Well-Known URI
 
-```
+```http
 GET /.well-known/oauth-protected-resource
 ```
 
@@ -68,7 +73,7 @@ It returns a JSON document describing the resource's OAuth requirements.
 ### Response Format
 
 | Field | Type | Required | Description |
-|-------|------|----------|-------------|
+| ------- | ------ | ---------- | ------------- |
 | `resource` | string | Yes | Resource identifier (App ID URI) |
 | `authorization_servers` | array | Yes | URLs of authorization servers that issue valid tokens |
 | `scopes_supported` | array | No | Available OAuth scopes |
@@ -103,7 +108,7 @@ It returns a JSON document describing the resource's OAuth requirements.
 The metadata fields map to Entra ID configuration as follows:
 
 | Metadata Field | Entra ID Source |
-|----------------|-----------------|
+| ---------------- | ----------------- |
 | `resource` | App ID URI from app registration (e.g., `api://mcp-server-resource`) |
 | `authorization_servers` | Entra ID v2.0 endpoint: `https://login.microsoftonline.com/{tenant-id}/v2.0` |
 | `scopes_supported` | Exposed API scopes defined in app registration |
@@ -116,7 +121,7 @@ Protected Resource Metadata is an **optional discovery step** that can precede a
 
 ### Before Public Client Flow (02)
 
-```
+```text
 1. Client fetches /.well-known/oauth-protected-resource
 2. Client extracts authorization_servers[0]
 3. Client initiates Auth Code + PKCE flow with discovered server
@@ -124,7 +129,7 @@ Protected Resource Metadata is an **optional discovery step** that can precede a
 
 ### Before Confidential Client Flow (03)
 
-```
+```text
 1. Client fetches /.well-known/oauth-protected-resource
 2. Client validates its configured auth server matches metadata
 3. Client initiates Auth Code + PKCE + Secret flow
@@ -132,7 +137,7 @@ Protected Resource Metadata is an **optional discovery step** that can precede a
 
 ### Before Service Principal Flow (04)
 
-```
+```text
 1. Service fetches /.well-known/oauth-protected-resource
 2. Service extracts token endpoint from authorization server
 3. Service initiates Client Credentials grant
@@ -143,7 +148,7 @@ Protected Resource Metadata is an **optional discovery step** that can precede a
 When a client has no credentials,
 it can combine Protected Resource Metadata with DCR emulation:
 
-```
+```text
 1. Client fetches /.well-known/oauth-protected-resource
 2. Client learns the resource identifier and scopes
 3. Client calls DCR emulation endpoint to get client_id

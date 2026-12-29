@@ -48,7 +48,7 @@ for machine-to-machine authentication **without user interaction**.
 ## Prerequisites
 
 - Python 3.11+
-- MCP server running (default: http://localhost:8000)
+- MCP server running (default: <http://localhost:8000>)
 - Entra ID service principal with app registrations
 - `CLIENT_ID`, `CLIENT_SECRET`, and `TENANT_ID` from Entra ID
 
@@ -129,7 +129,7 @@ python client.py
 ### Client Credentials vs Authorization Code
 
 | Feature | Authorization Code | Client Credentials |
-|---------|-------------------|-------------------|
+| --------- | ------------------- | ------------------- |
 | **User interaction** | Required | Not required |
 | **User context** | Yes | No |
 | **Token type** | User token | App-only token |
@@ -447,7 +447,7 @@ echo $TOKEN | cut -d. -f2 | base64 -d | jq
 ## Comparison with Other Flows
 
 | Scenario | Recommended Flow |
-|----------|------------------|
+| ---------- | ------------------ |
 | **User login required** | Public/Confidential Client (Auth Code) |
 | **Desktop app** | Public Client with PKCE |
 | **Web app backend** | Confidential Client |

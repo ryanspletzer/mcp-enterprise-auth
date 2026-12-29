@@ -151,15 +151,15 @@ curl -X POST http://localhost:8000/mcp/tools/call \
 
 ## Service URLs
 
-- **Mock IdP:** http://localhost:8001
-  - Login UI: http://localhost:8001/oauth2/v2.0/authorize (triggered by OAuth flow)
-  - JWKS: http://localhost:8001/discovery/v2.0/keys
-  - Discovery: http://localhost:8001/.well-known/openid-configuration
+- **Mock IdP:** <http://localhost:8001>
+  - Login UI: <http://localhost:8001/oauth2/v2.0/authorize> (triggered by OAuth flow)
+  - JWKS: <http://localhost:8001/discovery/v2.0/keys>
+  - Discovery: <http://localhost:8001/.well-known/openid-configuration>
 
-- **MCP Server:** http://localhost:8000
-  - Swagger UI: http://localhost:8000/docs
-  - Health: http://localhost:8000/health
-  - User info: http://localhost:8000/api/me (requires auth)
+- **MCP Server:** <http://localhost:8000>
+  - Swagger UI: <http://localhost:8000/docs>
+  - Health: <http://localhost:8000/health>
+  - User info: <http://localhost:8000/api/me> (requires auth)
 
 ## Playwright E2E Tests
 
@@ -196,7 +196,7 @@ docker compose -f docker-compose.demo.yml exec mcp-server env | grep ENTRA
 
 ### Browser flow doesn't work
 
-Make sure you have a callback listener on http://localhost:8080/callback
+Make sure you have a callback listener on <http://localhost:8080/callback>
 or use the provided client examples that include a callback server.
 
 ## Next Steps

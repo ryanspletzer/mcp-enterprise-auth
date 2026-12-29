@@ -6,7 +6,7 @@ used in the MCP server and client applications.
 ## Quick Reference
 
 | Variable | Required | Default | Description |
-|----------|----------|---------|-------------|
+| ---------- | ---------- | --------- | ------------- |
 | `ENTRA_TENANT_ID` | Yes | - | Your Entra ID tenant ID |
 | `MCP_SERVER_APP_ID` | Yes | - | MCP server app ID or URI |
 | `REQUIRED_SCOPE` | Yes | - | Required scope for user tokens |

@@ -59,7 +59,7 @@ The mock IdP will be available at `http://localhost:8001`.
 All configuration is done via environment variables (see `.env.example`):
 
 | Variable | Description | Default |
-|----------|-------------|---------|
+| ---------- | ------------- | --------- |
 | `MOCK_TENANT_ID` | Mock tenant ID for token claims | UUID |
 | `MOCK_IDP_PORT` | Port to run the server | 8001 |
 | `ACCESS_TOKEN_TTL` | Access token lifetime (seconds) | 3600 |
@@ -70,7 +70,7 @@ All configuration is done via environment variables (see `.env.example`):
 The mock IdP comes pre-configured with test clients:
 
 | Client ID | Type | Client Secret | Use Case |
-|-----------|------|---------------|----------|
+| ----------- | ------ | --------------- | ---------- |
 | `11111111-1111-1111-1111-111111111111` | Public | None | VS Code Extension |
 | `33333333-3333-3333-3333-333333333333` | Public | None | Claude Code CLI |
 | `66666666-6666-6666-6666-666666666666` | Confidential | `test-secret-123` | Backend App |

@@ -293,7 +293,7 @@ graph TD
 
 - **service-mcp-client** - For Client Credentials flow
 
-**Total: 8 app registrations**
+**Total:** 8 app registrations
 
 ## Security Layers
 

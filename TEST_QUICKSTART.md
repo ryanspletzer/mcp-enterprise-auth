@@ -238,7 +238,7 @@ def test_with_fixture(valid_user_token):
 1. **Start here**: `tests/README.md` - Comprehensive testing guide
 2. **See examples**: Look at existing test files in `tests/`
 3. **Fixtures**: Check `tests/conftest.py` for available fixtures
-4. **Pytest docs**: https://docs.pytest.org/
+4. **Pytest docs**: <https://docs.pytest.org/>
 
 ## Pro Tips
 

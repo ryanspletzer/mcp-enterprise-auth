@@ -87,7 +87,7 @@ A production-ready FastAPI application that implements:
 - Dockerfile: ~50 lines
 - docker-compose.yml: ~70 lines
 
-**Total: ~7,000+ lines of code and documentation**
+**Total:** ~7,000+ lines of code and documentation
 
 ## Key Features Implemented
 
@@ -190,7 +190,7 @@ A production-ready FastAPI application that implements:
 
 ## What Works Now
 
-### You can:
+### You can
 
 1. Start the MCP server with Docker Compose
 2. Test health and readiness endpoints
@@ -203,7 +203,7 @@ A production-ready FastAPI application that implements:
 9. Enable debug logging for troubleshooting
 10. Use mock auth for local testing
 
-### OAuth Flows Supported:
+### OAuth Flows Supported
 
 1. Public Client (no creds) -> DCR -> Auth Code + PKCE
 2. Public Client (with creds) -> Auth Code + PKCE
@@ -399,4 +399,4 @@ The main remaining work is:
 
 Total implementation: ~7,000+ lines of code and documentation created in Phase 1.
 
-**Status: Phase 1 Complete**
+**Status:** Phase 1 Complete

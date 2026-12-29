@@ -20,7 +20,7 @@ matching the official Microsoft Entra ID specification.
 ```
 
 | Claim | Type | Description |
-|-------|------|-------------|
+| ----- | ---- | ----------- |
 | `typ` | String | Always `"JWT"` |
 | `alg` | String | Signing algorithm (always `"RS256"`) |
 | `kid` | String | Key identifier for JWKS lookup |
