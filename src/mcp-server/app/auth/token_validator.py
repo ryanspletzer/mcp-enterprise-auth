@@ -115,7 +115,18 @@ class TokenValidator:
             AuthorizationError: If scopes are insufficient
         """
         scp_claim = claims.get("scp", "")
-        scopes = scp_claim.split() if scp_claim else []
+
+        # Entra ID issues scp as one space-separated string. Any other JSON
+        # type is refused here, before it is treated as one.
+        if not isinstance(scp_claim, str):
+            logger.warning("invalid_scope_claim_type", claim_type=type(scp_claim).__name__)
+            raise AuthorizationError(
+                "Scope claim must be a string",
+                error_code="invalid_scope",
+                details={"required_scopes": self.required_scopes},
+            )
+
+        scopes = scp_claim.split()
 
         if not scopes:
             logger.warning("user_token_missing_scopes", claims_keys=list(claims.keys()))
@@ -205,6 +216,17 @@ class TokenValidator:
             AuthorizationError: If roles are insufficient
         """
         roles = claims.get("roles", [])
+
+        # Entra ID issues roles as a list of strings. A bare string would be
+        # matched character by character below, and a required role found in
+        # it as a substring, so any other shape is refused first.
+        if not isinstance(roles, list) or not all(isinstance(role, str) for role in roles):
+            logger.warning("invalid_roles_claim_type", claim_type=type(roles).__name__)
+            raise AuthorizationError(
+                "Roles claim must be a list of strings",
+                error_code="invalid_role",
+                details={"required_roles": self.required_roles},
+            )
 
         if not roles:
             logger.warning("app_token_missing_roles", claims_keys=list(claims.keys()))
