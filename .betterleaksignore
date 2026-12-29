@@ -1,0 +1,8 @@
+# src/mcp-client-examples/*/README.md (then at mcp-client-examples/*/README.md):
+# one example access token in sample token responses, a JWT header cut off with "...".
+01cd93d6f6a5efc6ab3ce7218df68184bdf366eafcbe54da0ca6404bac61fc9f
+# .env.example: commented-out "your ... password" placeholder for REDIS_PASSWORD.
+f62fb5d04a592c3ed7bf6f1f3b1f4e0f9e51dd7829030f8c776b31b811d1711b
+# src/mock-entra-idp/app/storage/memory.py (then at mock-entra-idp/...):
+# fixed dummy password of the mock IdP's test users, which it never validates.
+ef92b778bafe771e89245b89ecbc08a44a4e166c06659911881f383d4473e94f
