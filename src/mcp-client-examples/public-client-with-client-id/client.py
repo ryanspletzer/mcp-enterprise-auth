@@ -18,6 +18,7 @@ import secrets
 import webbrowser
 from base64 import urlsafe_b64encode
 from http.server import BaseHTTPRequestHandler, HTTPServer
+from typing import Any
 from urllib.parse import parse_qs, urlencode, urlparse
 
 import httpx
@@ -33,7 +34,7 @@ class OAuthCallbackHandler(BaseHTTPRequestHandler):
     error: str | None = None
     state: str | None = None
 
-    def do_GET(self):
+    def do_GET(self) -> None:
         """Handle OAuth callback."""
         parsed = urlparse(self.path)
         params = parse_qs(parsed.query)
@@ -66,7 +67,7 @@ class OAuthCallbackHandler(BaseHTTPRequestHandler):
             self.end_headers()
             self.wfile.write(b"<html><body><h1>Invalid callback</h1></body></html>")
 
-    def log_message(self, format, *args):
+    def log_message(self, format: str, *args: object) -> None:
         """Suppress default logging."""
         pass
 
@@ -81,7 +82,7 @@ class MCPPublicClientWithCreds:
         mcp_server_url: str,
         redirect_uri: str = "http://localhost:8080/callback",
         scope: str = "api://mcp-server/.default",
-    ):
+    ) -> None:
         self.client_id = client_id
         self.tenant_id = tenant_id
         self.mcp_server_url = mcp_server_url.rstrip("/")
@@ -265,7 +266,7 @@ class MCPPublicClientWithCreds:
 
             return self.access_token
 
-    async def call_mcp_api(self, endpoint: str, method: str = "GET", **kwargs) -> dict:
+    async def call_mcp_api(self, endpoint: str, method: str = "GET", **kwargs: Any) -> dict:
         """Make authenticated call to MCP API."""
         if not self.access_token:
             raise Exception("Must call authorize() first to get access token")
@@ -293,7 +294,7 @@ class MCPPublicClientWithCreds:
             return response.json()
 
 
-async def main():
+async def main() -> None:
     """Main client flow."""
     import os
 

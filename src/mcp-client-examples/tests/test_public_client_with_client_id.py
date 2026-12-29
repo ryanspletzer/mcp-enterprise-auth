@@ -11,9 +11,11 @@ Tests cover:
 - MCP API calls
 """
 
+from typing import Any
 from unittest.mock import AsyncMock, patch
 
 import pytest
+from httpx import Response
 
 # ============================================================================
 # Client Initialization Tests
@@ -21,7 +23,9 @@ import pytest
 
 
 @pytest.mark.unit
-def test_client_initialization(test_config, MCPPublicClientWithCreds):
+def test_client_initialization(
+    test_config: dict[str, str], MCPPublicClientWithCreds: type[Any]
+) -> None:
     """Test client initialization with configuration."""
     client = MCPPublicClientWithCreds(
         client_id=test_config["client_id"],
@@ -41,7 +45,9 @@ def test_client_initialization(test_config, MCPPublicClientWithCreds):
 
 
 @pytest.mark.unit
-def test_client_constructs_endpoints(test_config, MCPPublicClientWithCreds):
+def test_client_constructs_endpoints(
+    test_config: dict[str, str], MCPPublicClientWithCreds: type[Any]
+) -> None:
     """Test that client constructs Entra ID endpoints correctly."""
     client = MCPPublicClientWithCreds(
         client_id=test_config["client_id"],
@@ -60,7 +66,7 @@ def test_client_constructs_endpoints(test_config, MCPPublicClientWithCreds):
 
 
 @pytest.mark.unit
-def test_generate_pkce_pair(MCPPublicClientWithCreds):
+def test_generate_pkce_pair(MCPPublicClientWithCreds: type[Any]) -> None:
     """Test PKCE code verifier and challenge generation."""
     client = MCPPublicClientWithCreds(
         client_id="test-id",
@@ -81,7 +87,7 @@ def test_generate_pkce_pair(MCPPublicClientWithCreds):
 
 
 @pytest.mark.unit
-def test_pkce_deterministic():
+def test_pkce_deterministic() -> None:
     """Test that PKCE challenge is deterministic for same verifier."""
     import hashlib
     from base64 import urlsafe_b64encode
@@ -107,14 +113,14 @@ def test_pkce_deterministic():
 @pytest.mark.asyncio
 @pytest.mark.integration
 async def test_exchange_code_for_token_success(
-    test_config,
-    mock_authorization_code,
-    pkce_verifier,
-    mock_successful_token_response,
-    mock_user_token,
-    mock_refresh_token,
-    MCPPublicClientWithCreds,
-):
+    test_config: dict[str, str],
+    mock_authorization_code: str,
+    pkce_verifier: str,
+    mock_successful_token_response: Response,
+    mock_user_token: str,
+    mock_refresh_token: str,
+    MCPPublicClientWithCreds: type[Any],
+) -> None:
     """Test successful token exchange."""
     client = MCPPublicClientWithCreds(
         client_id=test_config["client_id"],
@@ -151,12 +157,12 @@ async def test_exchange_code_for_token_success(
 @pytest.mark.asyncio
 @pytest.mark.integration
 async def test_exchange_code_for_token_failure(
-    test_config,
-    mock_authorization_code,
-    pkce_verifier,
-    mock_failed_token_response,
-    MCPPublicClientWithCreds,
-):
+    test_config: dict[str, str],
+    mock_authorization_code: str,
+    pkce_verifier: str,
+    mock_failed_token_response: Response,
+    MCPPublicClientWithCreds: type[Any],
+) -> None:
     """Test failed token exchange."""
     client = MCPPublicClientWithCreds(
         client_id=test_config["client_id"],
@@ -184,12 +190,12 @@ async def test_exchange_code_for_token_failure(
 @pytest.mark.asyncio
 @pytest.mark.integration
 async def test_refresh_access_token_success(
-    test_config,
-    mock_refresh_token,
-    mock_successful_token_response,
-    mock_user_token,
-    MCPPublicClientWithCreds,
-):
+    test_config: dict[str, str],
+    mock_refresh_token: str,
+    mock_successful_token_response: Response,
+    mock_user_token: str,
+    MCPPublicClientWithCreds: type[Any],
+) -> None:
     """Test successful token refresh."""
     client = MCPPublicClientWithCreds(
         client_id=test_config["client_id"],
@@ -222,7 +228,9 @@ async def test_refresh_access_token_success(
 
 @pytest.mark.asyncio
 @pytest.mark.integration
-async def test_refresh_access_token_no_refresh_token(test_config, MCPPublicClientWithCreds):
+async def test_refresh_access_token_no_refresh_token(
+    test_config: dict[str, str], MCPPublicClientWithCreds: type[Any]
+) -> None:
     """Test refresh fails without refresh token."""
     client = MCPPublicClientWithCreds(
         client_id=test_config["client_id"],
@@ -238,11 +246,11 @@ async def test_refresh_access_token_no_refresh_token(test_config, MCPPublicClien
 @pytest.mark.asyncio
 @pytest.mark.integration
 async def test_refresh_access_token_failure(
-    test_config,
-    mock_refresh_token,
-    mock_failed_token_response,
-    MCPPublicClientWithCreds,
-):
+    test_config: dict[str, str],
+    mock_refresh_token: str,
+    mock_failed_token_response: Response,
+    MCPPublicClientWithCreds: type[Any],
+) -> None:
     """Test failed token refresh."""
     client = MCPPublicClientWithCreds(
         client_id=test_config["client_id"],
@@ -268,11 +276,11 @@ async def test_refresh_access_token_failure(
 @pytest.mark.asyncio
 @pytest.mark.integration
 async def test_call_mcp_api_success(
-    test_config,
-    mock_user_token,
-    mock_successful_health_response,
-    MCPPublicClientWithCreds,
-):
+    test_config: dict[str, str],
+    mock_user_token: str,
+    mock_successful_health_response: Response,
+    MCPPublicClientWithCreds: type[Any],
+) -> None:
     """Test successful MCP API call."""
     client = MCPPublicClientWithCreds(
         client_id=test_config["client_id"],
@@ -299,7 +307,9 @@ async def test_call_mcp_api_success(
 
 @pytest.mark.asyncio
 @pytest.mark.integration
-async def test_call_mcp_api_without_token(test_config, MCPPublicClientWithCreds):
+async def test_call_mcp_api_without_token(
+    test_config: dict[str, str], MCPPublicClientWithCreds: type[Any]
+) -> None:
     """Test MCP API call without access token raises exception."""
     client = MCPPublicClientWithCreds(
         client_id=test_config["client_id"],
@@ -314,11 +324,11 @@ async def test_call_mcp_api_without_token(test_config, MCPPublicClientWithCreds)
 @pytest.mark.asyncio
 @pytest.mark.integration
 async def test_call_mcp_api_with_custom_headers(
-    test_config,
-    mock_user_token,
-    mock_successful_health_response,
-    MCPPublicClientWithCreds,
-):
+    test_config: dict[str, str],
+    mock_user_token: str,
+    mock_successful_health_response: Response,
+    MCPPublicClientWithCreds: type[Any],
+) -> None:
     """Test MCP API call with custom headers."""
     client = MCPPublicClientWithCreds(
         client_id=test_config["client_id"],
@@ -348,7 +358,7 @@ async def test_call_mcp_api_with_custom_headers(
 
 
 @pytest.mark.unit
-def test_callback_handler_state_validation(OAuthCallbackHandlerWithCreds):
+def test_callback_handler_state_validation(OAuthCallbackHandlerWithCreds: type[Any]) -> None:
     """Test that callback handler validates state parameter."""
     # This is implicitly tested in the authorize flow
     # The handler stores the state for validation
@@ -363,11 +373,11 @@ def test_callback_handler_state_validation(OAuthCallbackHandlerWithCreds):
 @pytest.mark.asyncio
 @pytest.mark.integration
 async def test_full_flow_authorization_to_api_call(
-    test_config,
-    mock_user_token,
-    mock_successful_me_response_user,
-    MCPPublicClientWithCreds,
-):
+    test_config: dict[str, str],
+    mock_user_token: str,
+    mock_successful_me_response_user: Response,
+    MCPPublicClientWithCreds: type[Any],
+) -> None:
     """Test full flow from authorization to API call."""
     client = MCPPublicClientWithCreds(
         client_id=test_config["client_id"],
@@ -394,13 +404,13 @@ async def test_full_flow_authorization_to_api_call(
 @pytest.mark.asyncio
 @pytest.mark.integration
 async def test_token_refresh_then_api_call(
-    test_config,
-    mock_refresh_token,
-    mock_successful_token_response,
-    mock_user_token,
-    mock_successful_health_response,
-    MCPPublicClientWithCreds,
-):
+    test_config: dict[str, str],
+    mock_refresh_token: str,
+    mock_successful_token_response: Response,
+    mock_user_token: str,
+    mock_successful_health_response: Response,
+    MCPPublicClientWithCreds: type[Any],
+) -> None:
     """Test token refresh followed by API call."""
     client = MCPPublicClientWithCreds(
         client_id=test_config["client_id"],

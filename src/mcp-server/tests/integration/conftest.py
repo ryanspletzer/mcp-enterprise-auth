@@ -6,7 +6,7 @@ to run both servers in the same process.
 """
 
 import os
-from collections.abc import Generator
+from collections.abc import Callable, Generator
 from datetime import UTC, datetime, timedelta
 from typing import Any
 
@@ -32,7 +32,7 @@ TEST_KEY_ID = "integration-test-key-1"
 
 
 @pytest.fixture(scope="module")
-def rsa_private_key():
+def rsa_private_key() -> rsa.RSAPrivateKey:
     """Generate RSA private key for signing tokens."""
     return rsa.generate_private_key(
         public_exponent=65537,
@@ -42,7 +42,7 @@ def rsa_private_key():
 
 
 @pytest.fixture(scope="module")
-def rsa_private_key_pem(rsa_private_key) -> str:
+def rsa_private_key_pem(rsa_private_key: rsa.RSAPrivateKey) -> str:
     """Get PEM-encoded private key."""
     return rsa_private_key.private_bytes(
         encoding=serialization.Encoding.PEM,
@@ -52,7 +52,7 @@ def rsa_private_key_pem(rsa_private_key) -> str:
 
 
 @pytest.fixture(scope="module")
-def rsa_public_key_jwk(rsa_private_key) -> dict[str, Any]:
+def rsa_public_key_jwk(rsa_private_key: rsa.RSAPrivateKey) -> dict[str, Any]:
     """Get public key in JWK format for JWKS endpoint."""
     import base64
 
@@ -82,7 +82,7 @@ def rsa_public_key_jwk(rsa_private_key) -> dict[str, Any]:
 
 
 @pytest.fixture(scope="module")
-def mock_jwks(rsa_public_key_jwk: dict[str, Any]) -> dict[str, Any]:
+def mock_jwks(rsa_public_key_jwk: dict[str, Any]) -> dict[str, list[dict[str, Any]]]:
     """Mock JWKS response containing our test public key."""
     return {"keys": [rsa_public_key_jwk]}
 
@@ -93,7 +93,7 @@ def mock_jwks(rsa_public_key_jwk: dict[str, Any]) -> dict[str, Any]:
 
 
 @pytest.fixture(scope="module")
-def create_access_token(rsa_private_key_pem: str):
+def create_access_token(rsa_private_key_pem: str) -> Callable[..., str]:
     """Factory fixture to create signed JWT access tokens."""
 
     def _create_token(
@@ -157,7 +157,7 @@ def create_access_token(rsa_private_key_pem: str):
 
 
 @pytest.fixture
-def valid_user_token(create_access_token) -> str:
+def valid_user_token(create_access_token: Callable[..., str]) -> str:
     """Valid user (delegated) access token."""
     return create_access_token(
         subject="test-user-oid",
@@ -168,7 +168,7 @@ def valid_user_token(create_access_token) -> str:
 
 
 @pytest.fixture
-def valid_app_token(create_access_token) -> str:
+def valid_app_token(create_access_token: Callable[..., str]) -> str:
     """Valid app-only (service principal) access token."""
     return create_access_token(
         subject="test-sp-oid",
@@ -179,7 +179,7 @@ def valid_app_token(create_access_token) -> str:
 
 
 @pytest.fixture
-def expired_token(create_access_token) -> str:
+def expired_token(create_access_token: Callable[..., str]) -> str:
     """Expired access token."""
     return create_access_token(
         subject="test-user-oid",
@@ -252,7 +252,7 @@ def integration_mcp_settings() -> dict[str, str]:
 
 @pytest.fixture
 def mcp_client_with_mock_jwks(
-    mock_jwks: dict[str, Any],
+    mock_jwks: dict[str, list[dict[str, Any]]],
     integration_mcp_settings: dict[str, str],
 ) -> Generator[TestClient, None, None]:
     """Create MCP server test client with mocked JWKS.
@@ -277,7 +277,7 @@ def mcp_client_with_mock_jwks(
         mock_cache.get_jwks.return_value = mock_jwks
 
         # Return the correct key when looking up by kid
-        async def get_key_by_kid(kid: str):
+        async def get_key_by_kid(kid: str) -> dict[str, Any] | None:
             for key in mock_jwks["keys"]:
                 if key.get("kid") == kid:
                     return key

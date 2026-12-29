@@ -13,6 +13,7 @@ It uses the Client Credentials grant type for machine-to-machine communication.
 """
 
 import asyncio
+from typing import Any
 
 import httpx
 import structlog
@@ -30,7 +31,7 @@ class MCPServicePrincipalClient:
         tenant_id: str,
         mcp_server_url: str,
         scope: str = "api://mcp-server/.default",
-    ):
+    ) -> None:
         """
         Initialize service principal client.
 
@@ -136,7 +137,7 @@ class MCPServicePrincipalClient:
         logger.debug("using_cached_token", time_until_expiry=time_until_expiry)
         return self.access_token
 
-    async def call_mcp_api(self, endpoint: str, method: str = "GET", **kwargs) -> dict:
+    async def call_mcp_api(self, endpoint: str, method: str = "GET", **kwargs: Any) -> dict:
         """
         Make authenticated call to MCP API.
 
@@ -177,7 +178,7 @@ class MCPServicePrincipalClient:
             return response.json()
 
     async def call_mcp_api_json(
-        self, endpoint: str, method: str = "POST", json_data: dict | None = None, **kwargs
+        self, endpoint: str, method: str = "POST", json_data: dict | None = None, **kwargs: Any
     ) -> dict:
         """
         Make authenticated call to MCP API with JSON body.
@@ -194,7 +195,7 @@ class MCPServicePrincipalClient:
         return await self.call_mcp_api(endpoint, method=method, json=json_data, **kwargs)
 
 
-async def main():
+async def main() -> None:
     """Main service principal flow."""
     import os
 
@@ -279,7 +280,7 @@ async def main():
         raise
 
 
-async def run_automated_task():
+async def run_automated_task() -> None:
     """Example: Automated task using service principal."""
     import os
 

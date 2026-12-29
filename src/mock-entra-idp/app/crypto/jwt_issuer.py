@@ -16,7 +16,7 @@ logger = structlog.get_logger(__name__)
 class JWTIssuer:
     """Issues Entra ID-compatible JWT tokens."""
 
-    def __init__(self, settings: Settings, key_manager: KeyManager):
+    def __init__(self, settings: Settings, key_manager: KeyManager) -> None:
         """
         Initialize JWT issuer.
 

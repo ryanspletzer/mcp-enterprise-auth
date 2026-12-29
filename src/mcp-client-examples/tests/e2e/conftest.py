@@ -9,7 +9,7 @@ import hashlib
 import os
 import secrets
 import threading
-from collections.abc import Generator
+from collections.abc import Callable, Generator
 from dataclasses import dataclass
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from urllib.parse import parse_qs, urlencode, urlparse
@@ -30,7 +30,7 @@ class OAuthCallbackHandler(BaseHTTPRequestHandler):
     captured_url: str | None = None
     captured_params: dict | None = None
 
-    def do_GET(self):
+    def do_GET(self) -> None:
         """Handle GET request (OAuth callback)."""
         # Parse the path
         parsed = urlparse(self.path)
@@ -66,7 +66,7 @@ class OAuthCallbackHandler(BaseHTTPRequestHandler):
         """
         self.wfile.write(html.encode())
 
-    def log_message(self, format, *args):
+    def log_message(self, format: str, *args: object) -> None:
         """Suppress default logging."""
         pass
 
@@ -74,12 +74,12 @@ class OAuthCallbackHandler(BaseHTTPRequestHandler):
 class CallbackServer:
     """Simple HTTP server to capture OAuth callbacks."""
 
-    def __init__(self, port: int = 8080):
+    def __init__(self, port: int = 8080) -> None:
         self.port = port
         self.server: HTTPServer | None = None
         self.thread: threading.Thread | None = None
 
-    def start(self):
+    def start(self) -> None:
         """Start the callback server in a background thread."""
         # Reset captured data
         OAuthCallbackHandler.captured_url = None
@@ -90,7 +90,7 @@ class CallbackServer:
         self.thread.daemon = True
         self.thread.start()
 
-    def stop(self):
+    def stop(self) -> None:
         """Stop the callback server."""
         if self.server:
             self.server.shutdown()
@@ -320,7 +320,7 @@ def callback_server() -> Generator[CallbackServer, None, None]:
 
 
 @pytest.fixture
-def exchange_code_for_token(entra_config: EntraConfig):
+def exchange_code_for_token(entra_config: EntraConfig) -> Callable[..., TokenResult]:
     """Factory fixture to exchange authorization code for tokens.
 
     Returns a function that can be called with the authorization code
@@ -387,7 +387,7 @@ def exchange_code_for_token(entra_config: EntraConfig):
 
 
 @pytest.fixture
-def get_client_credentials_token(entra_config: EntraConfig):
+def get_client_credentials_token(entra_config: EntraConfig) -> Callable[..., TokenResult]:
     """Factory fixture to obtain tokens via client credentials grant.
 
     Returns a function that can be called with client credentials.
@@ -445,7 +445,7 @@ def get_client_credentials_token(entra_config: EntraConfig):
 
 
 @pytest.fixture
-def build_authorization_url(entra_config: EntraConfig):
+def build_authorization_url(entra_config: EntraConfig) -> Callable[..., str]:
     """Factory fixture to build authorization URLs.
 
     Returns a function that constructs the full authorization URL.
@@ -496,7 +496,9 @@ def build_authorization_url(entra_config: EntraConfig):
 
 
 @pytest.fixture
-def wait_for_callback(redirect_uri: str, callback_server: CallbackServer):
+def wait_for_callback(
+    redirect_uri: str, callback_server: CallbackServer
+) -> Callable[..., AuthorizationResult]:
     """Factory fixture to wait for OAuth callback and extract code.
 
     Uses a local HTTP server to receive the OAuth callback.

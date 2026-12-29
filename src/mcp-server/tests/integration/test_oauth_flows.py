@@ -9,6 +9,8 @@ Note: Tests that require actual mock IdP interaction are in a separate
 test module that runs both servers together.
 """
 
+from collections.abc import Callable
+
 import jwt
 import pytest
 from fastapi.testclient import TestClient
@@ -28,7 +30,7 @@ class TestTokenClaimsStructure:
     def test_user_token_has_correct_claims(
         self,
         valid_user_token: str,
-    ):
+    ) -> None:
         """Test user token has correct claims structure."""
         # Decode without verification to inspect claims
         claims = jwt.decode(valid_user_token, options={"verify_signature": False})
@@ -52,7 +54,7 @@ class TestTokenClaimsStructure:
     def test_app_token_has_correct_claims(
         self,
         valid_app_token: str,
-    ):
+    ) -> None:
         """Test app-only token has correct claims structure."""
         claims = jwt.decode(valid_app_token, options={"verify_signature": False})
 
@@ -75,7 +77,7 @@ class TestTokenClaimsStructure:
     def test_token_has_kid_header(
         self,
         valid_user_token: str,
-    ):
+    ) -> None:
         """Test token has 'kid' in header for key lookup."""
         header = jwt.get_unverified_header(valid_user_token)
         kid = header.get("kid")
@@ -90,7 +92,7 @@ class TestMCPServerTokenValidation:
     def test_health_endpoint_works_without_auth(
         self,
         mcp_client_with_mock_jwks: TestClient,
-    ):
+    ) -> None:
         """Test health endpoint is accessible without authentication."""
         response = mcp_client_with_mock_jwks.get("/health")
         assert response.status_code == 200
@@ -98,7 +100,7 @@ class TestMCPServerTokenValidation:
     def test_protected_endpoint_requires_auth(
         self,
         mcp_client_with_mock_jwks: TestClient,
-    ):
+    ) -> None:
         """Test protected endpoint returns 401 without token."""
         response = mcp_client_with_mock_jwks.get("/api/me")
         assert response.status_code == 401
@@ -106,7 +108,7 @@ class TestMCPServerTokenValidation:
     def test_protected_endpoint_rejects_invalid_token(
         self,
         mcp_client_with_mock_jwks: TestClient,
-    ):
+    ) -> None:
         """Test protected endpoint rejects malformed token."""
         response = mcp_client_with_mock_jwks.get(
             "/api/me",
@@ -118,7 +120,7 @@ class TestMCPServerTokenValidation:
         self,
         mcp_client_with_mock_jwks: TestClient,
         expired_token: str,
-    ):
+    ) -> None:
         """Test protected endpoint rejects expired token."""
         response = mcp_client_with_mock_jwks.get(
             "/api/me",
@@ -130,7 +132,7 @@ class TestMCPServerTokenValidation:
         self,
         mcp_client_with_mock_jwks: TestClient,
         token_wrong_audience: str,
-    ):
+    ) -> None:
         """Test protected endpoint rejects token with wrong audience."""
         response = mcp_client_with_mock_jwks.get(
             "/api/me",
@@ -142,7 +144,7 @@ class TestMCPServerTokenValidation:
         self,
         mcp_client_with_mock_jwks: TestClient,
         token_wrong_tenant: str,
-    ):
+    ) -> None:
         """Test protected endpoint rejects token from wrong tenant."""
         response = mcp_client_with_mock_jwks.get(
             "/api/me",
@@ -158,7 +160,7 @@ class TestDCREmulationFlow:
     def test_dcr_register_vscode_client(
         self,
         mcp_client_with_mock_jwks: TestClient,
-    ):
+    ) -> None:
         """Test DCR registration for VS Code client."""
         response = mcp_client_with_mock_jwks.post(
             "/dcr/register",
@@ -179,7 +181,7 @@ class TestDCREmulationFlow:
     def test_dcr_register_claude_code_client(
         self,
         mcp_client_with_mock_jwks: TestClient,
-    ):
+    ) -> None:
         """Test DCR registration for Claude Code client."""
         response = mcp_client_with_mock_jwks.post(
             "/dcr/register",
@@ -201,7 +203,7 @@ class TestDCREmulationFlow:
     def test_dcr_returns_authorization_endpoints(
         self,
         mcp_client_with_mock_jwks: TestClient,
-    ):
+    ) -> None:
         """Test DCR response includes OAuth endpoint information."""
         response = mcp_client_with_mock_jwks.post(
             "/dcr/register",
@@ -225,7 +227,7 @@ class TestMCPProtocolFlow:
     def test_mcp_initialize_requires_auth(
         self,
         mcp_client_with_mock_jwks: TestClient,
-    ):
+    ) -> None:
         """Test MCP initialize requires authentication."""
         response = mcp_client_with_mock_jwks.post(
             "/mcp/initialize",
@@ -247,7 +249,7 @@ class TestOIDCDiscoveryOnMCPServer:
     def test_mcp_server_well_known_endpoint(
         self,
         mcp_client_with_mock_jwks: TestClient,
-    ):
+    ) -> None:
         """Test MCP server exposes .well-known/oauth-authorization-server."""
         response = mcp_client_with_mock_jwks.get("/.well-known/oauth-authorization-server")
 
@@ -262,7 +264,7 @@ class TestTokenValidationEdgeCases:
     def test_missing_authorization_header(
         self,
         mcp_client_with_mock_jwks: TestClient,
-    ):
+    ) -> None:
         """Test request without Authorization header."""
         response = mcp_client_with_mock_jwks.get("/api/me")
         assert response.status_code == 401
@@ -270,7 +272,7 @@ class TestTokenValidationEdgeCases:
     def test_malformed_bearer_token(
         self,
         mcp_client_with_mock_jwks: TestClient,
-    ):
+    ) -> None:
         """Test request with malformed Bearer token."""
         response = mcp_client_with_mock_jwks.get(
             "/api/me",
@@ -282,7 +284,7 @@ class TestTokenValidationEdgeCases:
         self,
         mcp_client_with_mock_jwks: TestClient,
         valid_user_token: str,
-    ):
+    ) -> None:
         """Test request with wrong auth scheme (Basic instead of Bearer)."""
         response = mcp_client_with_mock_jwks.get(
             "/api/me",
@@ -294,7 +296,7 @@ class TestTokenValidationEdgeCases:
         self,
         mcp_client_with_mock_jwks: TestClient,
         valid_user_token: str,
-    ):
+    ) -> None:
         """Test token parsing handles extra whitespace."""
         response = mcp_client_with_mock_jwks.get(
             "/api/me",
@@ -311,8 +313,8 @@ class TestScopeValidation:
     def test_token_missing_required_scope(
         self,
         mcp_client_with_mock_jwks: TestClient,
-        create_access_token,
-    ):
+        create_access_token: Callable[..., str],
+    ) -> None:
         """Test token without required scopes is rejected."""
         token = create_access_token(
             subject="test-user",
@@ -336,8 +338,8 @@ class TestRoleValidation:
     def test_app_token_missing_required_role(
         self,
         mcp_client_with_mock_jwks: TestClient,
-        create_access_token,
-    ):
+        create_access_token: Callable[..., str],
+    ) -> None:
         """Test app token without required role is rejected."""
         token = create_access_token(
             subject="test-sp",
