@@ -7,6 +7,9 @@ This flow is for machine-to-machine scenarios where a service principal authenti
 > via Protected Resource Metadata.
 > See [06-protected-resource-metadata.md](./06-protected-resource-metadata.md).
 
+<!-- A Mermaid statement ends at the newline, so these lines cannot wrap. -->
+<!-- markdownlint-disable MD013 -->
+
 ```mermaid
 sequenceDiagram
     participant Service/App
@@ -49,6 +52,8 @@ sequenceDiagram
         Note left of MCP Server: {<br/>  "error": "insufficient_permissions",<br/>  "error_description": "Missing required role"<br/>}
     end
 ```
+
+<!-- markdownlint-enable MD013 -->
 
 ## Key Points
 

@@ -86,14 +86,14 @@ src/mcp-server/tests/
 
 ### 6 Example Tools
 
-**1. get_weather**
+#### 1. get_weather
 
 - Get simulated weather for a location
 - Parameters: location (required), units (celsius/fahrenheit)
 - Returns: Temperature, condition, humidity, wind speed
 - Use case: Demonstrates parameterized tool calls
 
-**2. calculate**
+#### 2. calculate
 
 - Perform mathematical calculations
 - Parameters: expression (required)
@@ -101,28 +101,28 @@ src/mcp-server/tests/
 - Returns: Calculation result
 - Use case: Safe expression evaluation
 
-**3. get_current_time**
+#### 3. get_current_time
 
 - Get current date/time
 - Parameters: timezone (optional), format (iso/unix/human)
 - Returns: Formatted timestamp
 - Use case: Time-based operations
 
-**4. echo**
+#### 4. echo
 
 - Echo back a message
 - Parameters: message (required), repeat (1-10)
 - Returns: Message repeated N times
 - Use case: Simple I/O demonstration
 
-**5. generate_uuid**
+#### 5. generate_uuid
 
 - Generate UUIDs
 - Parameters: version (1 or 4)
 - Returns: New UUID
 - Use case: Unique ID generation
 
-**6. random_number**
+#### 6. random_number
 
 - Generate random numbers
 - Parameters: min (required), max (required), integer (bool)
@@ -143,37 +143,37 @@ class ToolRegistry:
 
 ### 6 Example Resources
 
-**1. resource://documents/readme**
+#### 1. resource://documents/readme
 
 - MimeType: text/markdown
 - Content: Server README and documentation
 - Use case: Server documentation
 
-**2. resource://documents/api-docs**
+#### 2. resource://documents/api-docs
 
 - MimeType: text/markdown
 - Content: API documentation
 - Use case: API reference
 
-**3. resource://config/server-info**
+#### 3. resource://config/server-info
 
 - MimeType: application/json
 - Content: Server configuration (public info)
 - Use case: Server capabilities and features
 
-**4. resource://data/weather-locations**
+#### 4. resource://data/weather-locations
 
 - MimeType: application/json
 - Content: Sample weather location data
 - Use case: Static data access
 
-**5. resource://data/math-constants**
+#### 5. resource://data/math-constants
 
 - MimeType: application/json
 - Content: Mathematical constants (pi, e, phi, etc.)
 - Use case: Reference data
 
-**6. resource://data/sample-data**
+#### 6. resource://data/sample-data
 
 - MimeType: text/csv
 - Content: Sample CSV data
@@ -193,39 +193,39 @@ class ResourceRegistry:
 
 ### 6 Example Prompts
 
-**1. greeting**
+#### 1. greeting
 
 - Generate personalized greetings
 - Arguments: name (required), time_of_day (optional)
 - Use case: Dynamic prompt generation
 
-**2. weather_query**
+#### 2. weather_query
 
 - Generate weather queries
 - Arguments: location (required), detail_level (optional)
 - Use case: Structured queries
 
-**3. code_review**
+#### 3. code_review
 
 - Generate code review prompts
 - Arguments: language (required), focus_area (optional)
 - Focus areas: security, performance, style, all
 - Use case: Domain-specific prompts
 
-**4. data_analysis**
+#### 4. data_analysis
 
 - Generate data analysis prompts
 - Arguments: dataset_type (required), analysis_goal (optional)
 - Use case: Analytical prompts
 
-**5. summarize**
+#### 5. summarize
 
 - Generate summarization prompts
 - Arguments: content_type (required), length (optional)
 - Lengths: short (2-3 sentences), medium (paragraphs), long (detailed)
 - Use case: Content summarization
 
-**6. troubleshoot**
+#### 6. troubleshoot
 
 - Generate troubleshooting prompts
 - Arguments: system (required), error_type (optional)
@@ -246,56 +246,56 @@ class PromptRegistry:
 
 ### 8 Endpoints (All Require Authentication)
 
-**1. POST /mcp/initialize**
+#### 1. POST /mcp/initialize
 
 - Initialize MCP connection
 - Request: `InitializeRequest`
 - Response: `InitializeResponse` with server capabilities
 - Use case: Handshake and capability negotiation
 
-**2. POST /mcp/tools/list**
+#### 2. POST /mcp/tools/list
 
 - List available tools
 - Request: `ToolsListRequest` (with optional cursor)
 - Response: `ToolsListResponse` with tool definitions
 - Use case: Discover available tools
 
-**3. POST /mcp/tools/call**
+#### 3. POST /mcp/tools/call
 
 - Execute a tool
 - Request: `ToolCallRequest` with tool name and arguments
 - Response: `ToolCallResponse` with results
 - Use case: Tool execution
 
-**4. POST /mcp/resources/list**
+#### 4. POST /mcp/resources/list
 
 - List available resources
 - Request: `ResourcesListRequest` (with optional cursor)
 - Response: `ResourcesListResponse` with resource definitions
 - Use case: Discover available resources
 
-**5. POST /mcp/resources/read**
+#### 5. POST /mcp/resources/read
 
 - Read resource content
 - Request: `ResourceReadRequest` with URI
 - Response: `ResourceReadResponse` with content
 - Use case: Access resource data
 
-**6. POST /mcp/prompts/list**
+#### 6. POST /mcp/prompts/list
 
 - List available prompts
 - Request: `PromptsListRequest` (with optional cursor)
 - Response: `PromptsListResponse` with prompt definitions
 - Use case: Discover available prompts
 
-**7. POST /mcp/prompts/get**
+#### 7. POST /mcp/prompts/get
 
 - Get a prompt
 - Request: `PromptGetRequest` with name and arguments
 - Response: `PromptGetResponse` with messages
 - Use case: Retrieve generated prompts
 
-**8. GET /mcp/health**
+#### 8. GET /mcp/health
 
 - MCP health check (no auth required)
 - Response: Status, protocol version, counts

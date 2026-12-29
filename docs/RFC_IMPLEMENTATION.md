@@ -516,8 +516,11 @@ cd demos/guided-demo
 
 ## Compliance Summary
 
+<!-- Table rows cannot wrap. -->
+<!-- markdownlint-disable MD013 -->
+
 | RFC | Title | Status | Endpoints | Notes |
-|-----|-------|--------|-----------|-------|
+| ----- | ------- | -------- | ----------- | ------- |
 | RFC 8414 | Authorization Server Metadata | Complete | `/.well-known/openid-configuration`, `/.well-known/oauth-authorization-server` | Full discovery support |
 | RFC 7591 | Dynamic Client Registration | Emulated | `/dcr/register` | Intelligent client detection |
 | RFC 9728 | Protected Resource Metadata | Complete | `/.well-known/oauth-protected-resource`, `/.well-known/mcp-server` | Full resource server metadata |
@@ -525,6 +528,8 @@ cd demos/guided-demo
 | RFC 7636 | PKCE | Complete | Token endpoint validates PKCE | S256 and plain methods |
 | RFC 7519 | JWT | Complete | JWT validation in MCP server | RS256, full claim validation |
 | RFC 7517 | JWK | Complete | `/discovery/v2.0/keys` | Public key distribution |
+
+<!-- markdownlint-enable MD013 -->
 
 ---
 

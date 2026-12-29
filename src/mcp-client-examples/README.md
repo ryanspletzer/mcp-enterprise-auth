@@ -8,7 +8,7 @@ by the MCP server with proper enterprise authentication.
 Each example demonstrates a different OAuth 2.0 / OpenID Connect flow with Entra ID (Azure AD):
 
 | Client | Flow | User Interaction | Use Case |
-|--------|------|------------------|----------|
+| -------- | ------ | ------------------ | ---------- |
 | **public-client-without-client-id** | DCR + Auth Code + PKCE | Required | Generic clients without pre-registration |
 | **public-client-with-client-id** | Auth Code + PKCE | Required | Known clients (desktop/mobile apps) |
 | **confidential-client** | Auth Code + PKCE + Secret | Required | Backend/server applications |
@@ -354,22 +354,22 @@ python client.py
 
 ### Common Issues
 
-**"Invalid redirect_uri"**
+#### "Invalid redirect_uri"
 
 - Ensure redirect URI in `.env` matches Entra ID registration exactly
 - Check for trailing slashes, http vs https
 
-**"PKCE validation failed"**
+#### "PKCE validation failed"
 
 - Verify `code_verifier` is correctly generated
 - Ensure `code_challenge_method` is "S256"
 
-**"Insufficient privileges"**
+#### "Insufficient privileges"
 
 - For user tokens: Check delegated permissions and user consent
 - For app tokens: Check application permissions and admin consent
 
-**"Invalid client"**
+#### "Invalid client"
 
 - Verify `CLIENT_ID` and `TENANT_ID` are correct
 - Check that app registration exists in the tenant

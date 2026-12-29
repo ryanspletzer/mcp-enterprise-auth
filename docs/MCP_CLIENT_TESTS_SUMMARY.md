@@ -379,7 +379,7 @@ make cov-report
 ### Makefile Commands
 
 | Command | Description |
-|---------|-------------|
+| --------- | ------------- |
 | `make install` | Install test dependencies |
 | `make test` | Run all tests |
 | `make test-unit` | Run unit tests only |
@@ -497,28 +497,28 @@ jobs:
 
 ### Security Features
 
-**PKCE Implementation**
+#### PKCE Implementation
 
 - Code verifier generation
 - Code challenge calculation (SHA256)
 - Verifier/challenge validation
 - Uniqueness verification
 
-**Client Authentication**
+#### Client Authentication
 
 - Client secret in token exchange
 - Client secret in refresh
 - Defense in depth (PKCE + secret)
 - Secret storage validation
 
-**State Parameter**
+#### State Parameter
 
 - State generation
 - State validation
 - CSRF protection
 - Callback verification
 
-**Token Management**
+#### Token Management
 
 - Token expiration tracking
 - Auto-refresh before expiry

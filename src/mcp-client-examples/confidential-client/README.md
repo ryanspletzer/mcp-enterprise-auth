@@ -54,7 +54,7 @@ with client secret authentication.
 ## Prerequisites
 
 - Python 3.11+
-- MCP server running (default: http://localhost:8000)
+- MCP server running (default: <http://localhost:8000>)
 - Entra ID app registration (confidential client type)
 - `CLIENT_ID`, `CLIENT_SECRET`, and `TENANT_ID` from Entra ID
 

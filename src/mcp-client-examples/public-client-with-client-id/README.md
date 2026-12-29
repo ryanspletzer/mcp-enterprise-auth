@@ -51,7 +51,7 @@ that uses OAuth Authorization Code + PKCE flow to authenticate with Entra ID.
 ## Prerequisites
 
 - Python 3.11+
-- MCP server running (default: http://localhost:8000)
+- MCP server running (default: <http://localhost:8000>)
 - Entra ID app registration (public client type)
 - `CLIENT_ID` and `TENANT_ID` from Entra ID
 

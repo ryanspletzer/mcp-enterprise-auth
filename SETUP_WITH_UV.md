@@ -77,9 +77,9 @@ make test
 # Coverage report
 ```
 
-### Step 5: Start Developing!
+### Step 5: Start Developing
 
-**Option A: Watch Mode (Recommended for Claude Code)**
+#### Option A: Watch Mode (Recommended for Claude Code)
 
 ```bash
 # Terminal 1: Start watch mode
@@ -89,7 +89,7 @@ make watch
 # Tests auto-run when you save!
 ```
 
-**Option B: Run Server**
+#### Option B: Run Server
 
 ```bash
 # Start development server
@@ -264,7 +264,7 @@ uv lock
 uv sync --upgrade
 ```
 
-## No Virtual Environment Activation!
+## No Virtual Environment Activation
 
 **Old way (pip + venv):**
 

@@ -483,7 +483,7 @@ make test-cov
 4. Fix issues immediately
 5. `make ci` before committing
 
-**Total testing infrastructure: ~2,000+ lines of code and documentation**
+**Total testing infrastructure:** ~2,000+ lines of code and documentation
 
 The test suite ensures the MCP server's authentication and authorization components work correctly
 and will continue to work as we make changes!

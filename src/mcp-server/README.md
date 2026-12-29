@@ -289,28 +289,28 @@ See `../infrastructure/agentcore/` for deployment configurations.
 
 ### Common Issues
 
-**"Missing Authorization header"**
+#### "Missing Authorization header"
 
 - Ensure `Authorization: Bearer <token>` header is present
 - Check if token is being passed correctly
 
-**"Token has expired"**
+#### "Token has expired"
 
 - Token lifetime is controlled by Entra ID (typically 1 hour)
 - Refresh token or re-authenticate
 
-**"Invalid token version"**
+#### "Invalid token version"
 
 - Ensure you're using AAD v2.0 tokens (ver: "2.0")
 - Check token endpoint URL includes `/v2.0`
 
-**"JWKS key not found"**
+#### "JWKS key not found"
 
 - JWKS cache may be stale
 - Server will auto-refresh JWKS once
 - Check Entra ID JWKS endpoint is accessible
 
-**"Insufficient permissions"**
+#### "Insufficient permissions"
 
 - User token: Missing required scope in `scp` claim
 - App-only token: Missing required role in `roles` claim

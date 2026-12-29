@@ -192,7 +192,7 @@ make ci            # Full CI checks
 
 ## Comparing uv to pip/venv
 
-### Old way (pip + venv):
+### Old way (pip + venv)
 
 ```bash
 python -m venv venv
@@ -203,7 +203,7 @@ pytest
 deactivate
 ```
 
-### New way (uv):
+### New way (uv)
 
 ```bash
 uv sync --extra dev

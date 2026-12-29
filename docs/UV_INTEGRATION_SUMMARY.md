@@ -84,7 +84,7 @@ Complete integration of `uv` for Python environment and package management.
 
 ## New Workflow
 
-### Before (pip + venv):
+### Before (pip + venv)
 
 ```bash
 python -m venv venv
@@ -95,7 +95,7 @@ pytest
 deactivate
 ```
 
-### After (uv):
+### After (uv)
 
 ```bash
 uv sync --extra dev
@@ -208,7 +208,7 @@ This ensures:
 All make commands now use uv automatically:
 
 | Command | Description | uv Usage |
-|---------|-------------|----------|
+| --------- | ------------- | ---------- |
 | `make setup` | Complete project setup | `uv sync --extra dev` |
 | `make install` | Install dependencies | `uv sync --all-extras` |
 | `make test` | Run tests | `uv run pytest` |

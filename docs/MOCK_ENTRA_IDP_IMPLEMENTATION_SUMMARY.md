@@ -210,9 +210,9 @@ def issue_app_token(
 
 **Users:**
 
-- testuser@example.com
-- admin@example.com
-- demo@example.com
+- <testuser@example.com>
+- <admin@example.com>
+- <demo@example.com>
 
 **Service Principals:**
 
@@ -342,7 +342,7 @@ def verify_code_challenge(code_verifier: str, code_challenge: str, method: str =
 
 2. **mcp-server** (port 8000)
    - MCP server pointed to mock IdP
-   - JWKS URL: http://mock-idp:8001/discovery/v2.0/keys
+   - JWKS URL: <http://mock-idp:8001/discovery/v2.0/keys>
    - Swagger UI enabled
 
 **Networking:**

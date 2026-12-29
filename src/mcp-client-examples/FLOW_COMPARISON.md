@@ -4,8 +4,11 @@ This document provides a detailed comparison of all OAuth flows implemented in t
 
 ## Quick Reference Table
 
+<!-- Table rows cannot wrap. -->
+<!-- markdownlint-disable MD013 -->
+
 | Feature | Public (No Creds) | Public (With Creds) | Confidential | Service Principal |
-|---------|-------------------|---------------------|--------------|-------------------|
+| --------- | ------------------- | --------------------- | -------------- | ------------------- |
 | **Directory** | `public-client-without-client-id/` | `public-client-with-client-id/` | `confidential-client/` | `service-principal/` |
 | **OAuth Flow** | Auth Code + PKCE | Auth Code + PKCE | Auth Code + PKCE | Client Credentials |
 | **DCR Required** | Yes | No | No | No |
@@ -21,6 +24,8 @@ This document provides a detailed comparison of all OAuth flows implemented in t
 | **Use Case** | Generic/unknown clients | Known clients | Backend apps | Automation/M2M |
 | **Complexity** | High | Medium | Medium | Low |
 | **Security Level** | Medium | Medium | High | High |
+
+<!-- markdownlint-enable MD013 -->
 
 ## Detailed Flow Comparison
 

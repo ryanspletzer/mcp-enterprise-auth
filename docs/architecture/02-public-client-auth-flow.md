@@ -8,6 +8,9 @@ This flow is used for public clients
 > via Protected Resource Metadata.
 > See [06-protected-resource-metadata.md](./06-protected-resource-metadata.md).
 
+<!-- A Mermaid statement ends at the newline, so these lines cannot wrap. -->
+<!-- markdownlint-disable MD013 -->
+
 ```mermaid
 sequenceDiagram
     participant User
@@ -61,6 +64,8 @@ sequenceDiagram
         Note left of MCP Server: {<br/>  "error": "invalid_token",<br/>  "error_description": "..."<br/>}
     end
 ```
+
+<!-- markdownlint-enable MD013 -->
 
 ## Key Points
 

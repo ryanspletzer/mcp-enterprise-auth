@@ -557,6 +557,24 @@ and performs comprehensive JWT validation.
 - [Microsoft Identity Platform](https://docs.microsoft.com/en-us/azure/active-directory/develop/)
 - [Model Context Protocol](https://github.com/anthropics/anthropic-sdk-python/tree/main/src/anthropic/lib/mcp)
 
+## CI Checks
+
+`.github/workflows/ci.yml` runs these repository-wide checks in addition to the per-project jobs.
+Run each from the repo root:
+
+- Markdown: `npx --yes markdownlint-cli2@0.24.2 "**/*.md" "#node_modules"`
+- Workflow validity: `actionlint`
+- Workflow audit (config in `.github/zizmor.yml`):
+  `uvx --exclude-newer "3 days" zizmor@1.33.1 .github/`
+- Spelling (config in `.typos.toml`):
+  `uvx --exclude-newer "3 days" typos@1.53.0`
+- Secret scan of the git history (accepted findings in `.betterleaksignore`):
+
+  ```bash
+  uvx --exclude-newer "3 days" --from betterleaks-cli@2.0.3 \
+    betterleaks git . --redact --no-banner --ignore-file .betterleaksignore
+  ```
+
 ## Contributing
 
 This is a demonstration project.

@@ -8,6 +8,9 @@ Still uses Auth Code flow for user context, but authenticates the client itself.
 > via Protected Resource Metadata.
 > See [06-protected-resource-metadata.md](./06-protected-resource-metadata.md).
 
+<!-- A Mermaid statement ends at the newline, so these lines cannot wrap. -->
+<!-- markdownlint-disable MD013 -->
+
 ```mermaid
 sequenceDiagram
     participant User
@@ -57,6 +60,8 @@ sequenceDiagram
         MCP Server-->>MCP Client (Confidential): 401 Unauthorized
     end
 ```
+
+<!-- markdownlint-enable MD013 -->
 
 ## Key Points
 

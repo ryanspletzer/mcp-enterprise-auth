@@ -3,6 +3,9 @@
 Since Entra ID doesn't support native Dynamic Client Registration (DCR),
 the MCP server emulates this by detecting the client type and returning pre-registered client credentials.
 
+<!-- A Mermaid statement ends at the newline, so these lines cannot wrap. -->
+<!-- markdownlint-disable MD013 -->
+
 ```mermaid
 sequenceDiagram
     participant MCP Client (Unknown)
@@ -39,6 +42,8 @@ sequenceDiagram
 
     Note over MCP Client (Unknown): Client now has credentials<br/>Proceeds to Auth Code + PKCE flow
 ```
+
+<!-- markdownlint-enable MD013 -->
 
 ## Key Points
 

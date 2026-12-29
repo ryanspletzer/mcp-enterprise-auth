@@ -55,7 +55,7 @@ that uses the MCP server's DCR (Dynamic Client Registration) emulation to obtain
 ## Prerequisites
 
 - Python 3.11+
-- MCP server running (default: http://localhost:8000)
+- MCP server running (default: <http://localhost:8000>)
 - Entra ID configured with appropriate app registrations
 
 ## Setup
@@ -230,7 +230,7 @@ export SCOPE="api://mcp-server/mcp.read api://mcp-server/mcp.write"
 - Manually copy the authorization URL from logs
 - Paste into browser
 - Complete login flow
-- Browser will redirect to http://localhost:8080/callback
+- Browser will redirect to <http://localhost:8080/callback>
 
 ### "Port 8080 already in use"
 

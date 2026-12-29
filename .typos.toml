@@ -1,0 +1,18 @@
+# typos configuration.
+
+[default]
+# Encoded JWTs in mock fixtures are data, not words.
+extend-ignore-re = [
+    "eyJ[A-Za-z0-9_-]+\\.[A-Za-z0-9_-]+\\.[A-Za-z0-9_-]+",
+]
+
+[files]
+# Generated and vendored files are not prose; spelling there is someone else's.
+extend-exclude = [
+    "*.lock",
+    "*.svg",
+]
+
+# A word typos misreads maps to itself, with a comment saying what it is.
+[default.extend-words]
+Nd = "Nd" # Unicode general category: decimal digit number
