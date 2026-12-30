@@ -2,6 +2,7 @@
 
 import secrets
 from typing import Annotated
+from urllib.parse import urlencode
 
 import structlog
 from fastapi import APIRouter, Depends, Form, HTTPException, Query, Request
@@ -19,6 +20,18 @@ logger = structlog.get_logger(__name__)
 
 router = APIRouter()
 templates = Jinja2Templates(directory="app/templates")
+
+
+def callback_url(redirect_uri: str, params: dict[str, str], state: str | None) -> str:
+    """Append response parameters to a redirect URI, URL-encoding every value.
+
+    The client's state comes back unchanged, so encoding it keeps a value such as
+    ``x&code=y`` from adding parameters of its own to the callback.
+    """
+    if state:
+        params = {**params, "state": state}
+    separator = "&" if "?" in redirect_uri else "?"
+    return f"{redirect_uri}{separator}{urlencode(params)}"
 
 
 async def get_storage_dep(settings: Annotated[Settings, Depends(get_settings)]) -> StorageBackend:
@@ -115,9 +128,11 @@ async def authorize(
         if redirect_uri and validate_redirect_uri(
             redirect_uri, client.redirect_uris if client else []
         ):
-            error_uri = f"{redirect_uri}?error={e.error}&error_description={e.error_description}"
-            if state:
-                error_uri += f"&state={state}"
+            error_uri = callback_url(
+                redirect_uri,
+                {"error": e.error, "error_description": e.error_description},
+                state,
+            )
             return RedirectResponse(error_uri, status_code=303)
 
         raise HTTPException(status_code=400, detail=e.error_description) from e
@@ -214,10 +229,11 @@ async def grant_consent(
     # Check if user denied
     if consent != "approve":
         logger.info("consent_denied", session_id=session_id)
-        redirect_uri = session.redirect_uri
-        redirect_uri += "?error=access_denied&error_description=User denied consent"
-        if session.state:
-            redirect_uri += f"&state={session.state}"
+        redirect_uri = callback_url(
+            session.redirect_uri,
+            {"error": "access_denied", "error_description": "User denied consent"},
+            session.state,
+        )
         return RedirectResponse(redirect_uri, status_code=303)
 
     # Generate authorization code
@@ -240,9 +256,6 @@ async def grant_consent(
     )
 
     # Build redirect URI with code
-    redirect_uri = session.redirect_uri
-    redirect_uri += f"?code={code}"
-    if session.state:
-        redirect_uri += f"&state={session.state}"
+    redirect_uri = callback_url(session.redirect_uri, {"code": code}, session.state)
 
     return RedirectResponse(redirect_uri, status_code=303)
