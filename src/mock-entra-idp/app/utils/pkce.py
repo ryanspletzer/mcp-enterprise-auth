@@ -2,6 +2,7 @@
 
 import base64
 import hashlib
+import secrets
 
 import structlog
 
@@ -49,7 +50,14 @@ def verify_code_challenge(
     elif method == "S256":
         # SHA256 hash comparison
         # Compute: BASE64URL(SHA256(code_verifier))
-        digest = hashlib.sha256(code_verifier.encode("ascii")).digest()
+        try:
+            verifier_bytes = code_verifier.encode("ascii")
+        except UnicodeEncodeError:
+            # RFC 7636 verifiers are ASCII; anything else is a wrong verifier,
+            # not a server error.
+            logger.warning("pkce_verification_non_ascii_verifier")
+            return False
+        digest = hashlib.sha256(verifier_bytes).digest()
         computed_challenge = base64.urlsafe_b64encode(digest).decode("ascii").rstrip("=")
 
         result = computed_challenge == code_challenge
@@ -79,15 +87,9 @@ def generate_code_verifier(length: int = 43) -> str:
     if not 43 <= length <= 128:
         raise ValueError("Code verifier length must be between 43 and 128")
 
-    # Generate random bytes
-    import secrets
-
-    num_bytes = (length * 3) // 4
-    random_bytes = secrets.token_bytes(num_bytes)
-
-    # Base64url encode and trim to desired length
-    code_verifier = base64.urlsafe_b64encode(random_bytes).decode("ascii").rstrip("=")
-    return code_verifier[:length]
+    # token_urlsafe(n) encodes n random bytes as more than n base64url
+    # characters, so trimming always leaves the length asked for.
+    return secrets.token_urlsafe(length)[:length]
 
 
 def generate_code_challenge(code_verifier: str, method: str = "S256") -> str:
