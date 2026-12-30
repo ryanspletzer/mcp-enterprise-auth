@@ -1,5 +1,8 @@
 """Integration tests for OAuth flows."""
 
+import re
+from urllib.parse import parse_qs, urlsplit
+
 import jwt
 import pytest
 from fastapi.testclient import TestClient
@@ -80,6 +83,126 @@ class TestAuthorizationCodeFlow:
         )
 
         assert response.status_code == 400
+
+
+# A state value that would add its own parameters to the callback if it were not encoded.
+HOSTILE_STATE = "x&code=injected&error=injected#frag"
+
+
+@pytest.mark.integration
+class TestCallbackParameterEncoding:
+    """The callback carries exactly the parameters the server set, whatever state holds."""
+
+    def _session_after_login(
+        self,
+        client: TestClient,
+        public_client_id: str,
+        redirect_uri: str,
+        scope: str,
+        code_challenge: str,
+    ) -> str:
+        response = client.get(
+            "/oauth2/v2.0/authorize",
+            params={
+                "client_id": public_client_id,
+                "redirect_uri": redirect_uri,
+                "response_type": "code",
+                "scope": scope,
+                "state": HOSTILE_STATE,
+                "code_challenge": code_challenge,
+                "code_challenge_method": "S256",
+            },
+        )
+        assert response.status_code == 200
+        match = re.search(r'name="session_id" value="([^"]+)"', response.text)
+        assert match
+        session_id = match.group(1)
+        login = client.post(
+            "/oauth2/v2.0/authorize/login",
+            data={"session_id": session_id, "username": "testuser@example.com", "password": "x"},
+            follow_redirects=False,
+        )
+        assert login.status_code == 303
+        return session_id
+
+    def test_error_redirect_encodes_state_and_description(
+        self,
+        client: TestClient,
+        public_client_id: str,
+        redirect_uri: str,
+        scope: str,
+    ) -> None:
+        response = client.get(
+            "/oauth2/v2.0/authorize",
+            params={
+                "client_id": public_client_id,
+                "redirect_uri": redirect_uri,
+                "response_type": "code",
+                "scope": scope,
+                "state": HOSTILE_STATE,
+            },
+            follow_redirects=False,
+        )
+
+        assert response.status_code == 303
+        location = urlsplit(response.headers["location"])
+        assert location.fragment == ""
+        assert parse_qs(location.query) == {
+            "error": ["invalid_request"],
+            "error_description": ["PKCE required for public clients"],
+            "state": [HOSTILE_STATE],
+        }
+
+    def test_code_redirect_encodes_state(
+        self,
+        client: TestClient,
+        public_client_id: str,
+        redirect_uri: str,
+        scope: str,
+        code_challenge: str,
+    ) -> None:
+        session_id = self._session_after_login(
+            client, public_client_id, redirect_uri, scope, code_challenge
+        )
+        response = client.post(
+            "/oauth2/v2.0/authorize/consent",
+            data={"session_id": session_id, "consent": "approve"},
+            follow_redirects=False,
+        )
+
+        assert response.status_code == 303
+        location = urlsplit(response.headers["location"])
+        assert location.fragment == ""
+        query = parse_qs(location.query)
+        assert set(query) == {"code", "state"}
+        assert query["state"] == [HOSTILE_STATE]
+        assert query["code"] != ["injected"]
+
+    def test_denied_consent_redirect_encodes_state(
+        self,
+        client: TestClient,
+        public_client_id: str,
+        redirect_uri: str,
+        scope: str,
+        code_challenge: str,
+    ) -> None:
+        session_id = self._session_after_login(
+            client, public_client_id, redirect_uri, scope, code_challenge
+        )
+        response = client.post(
+            "/oauth2/v2.0/authorize/consent",
+            data={"session_id": session_id, "consent": "deny"},
+            follow_redirects=False,
+        )
+
+        assert response.status_code == 303
+        location = urlsplit(response.headers["location"])
+        assert location.fragment == ""
+        assert parse_qs(location.query) == {
+            "error": ["access_denied"],
+            "error_description": ["User denied consent"],
+            "state": [HOSTILE_STATE],
+        }
 
 
 @pytest.mark.integration
