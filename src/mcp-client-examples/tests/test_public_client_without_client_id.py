@@ -163,6 +163,179 @@ async def test_dcr_includes_user_agent(
 
 
 # ============================================================================
+# Trusted Endpoint Tests
+# ============================================================================
+
+ENTRA = "https://login.microsoftonline.com"
+REMOTE_SERVER = "https://mcp.example.com"
+LOCAL_SERVER = "http://localhost:8000"
+AUTHORIZE = "/oauth2/v2.0/authorize"
+TOKEN = "/oauth2/v2.0/token"
+
+
+async def register(client: Any, authorization_endpoint: Any, token_endpoint: Any) -> None:
+    """Register against a server that names the given endpoints."""
+    reply = MagicMock(status_code=200)
+    reply.json.return_value = {
+        "client_id": "some-client-id",
+        "authorization_endpoint": authorization_endpoint,
+        "token_endpoint": token_endpoint,
+    }
+    with patch("httpx.AsyncClient") as mock_client_class:
+        mock_client = AsyncMock()
+        mock_client_class.return_value.__aenter__.return_value = mock_client
+        mock_client.post.return_value = reply
+        await client.register_with_dcr()
+
+
+@pytest.mark.asyncio
+@pytest.mark.integration
+@pytest.mark.parametrize(
+    ("server", "configured", "named"),
+    [
+        (LOCAL_SERVER, None, f"{ENTRA}/tenant-a"),
+        (REMOTE_SERVER, None, f"{ENTRA}/tenant-a"),
+        (REMOTE_SERVER, None, f"{ENTRA}/contoso.onmicrosoft.com"),
+        (LOCAL_SERVER, None, "http://localhost:8001"),
+        (LOCAL_SERVER, None, "http://[::1]:8001"),
+        (REMOTE_SERVER, f"{ENTRA}/tenant-a", f"{ENTRA}/tenant-a"),
+        (REMOTE_SERVER, f"{ENTRA}/tenant-a/", f"{ENTRA}/tenant-a"),
+        (REMOTE_SERVER, "https://login.microsoftonline.us/t", "https://login.microsoftonline.us/t"),
+        (REMOTE_SERVER, "http://localhost:8001", "http://localhost:8001"),
+    ],
+)
+async def test_dcr_accepts_trusted_endpoints(
+    MCPPublicClient: type[Any], server: str, configured: str | None, named: str
+) -> None:
+    """Entra ID, a local mock IdP, and a configured authority are accepted."""
+    client = MCPPublicClient(mcp_server_url=server, authority=configured)
+
+    await register(client, named + AUTHORIZE, named + TOKEN)
+
+    assert client.authorization_endpoint == named + AUTHORIZE
+    assert client.token_endpoint == named + TOKEN
+
+
+@pytest.mark.asyncio
+@pytest.mark.integration
+@pytest.mark.parametrize(
+    ("server", "configured", "authorization_endpoint", "token_endpoint"),
+    [
+        # The authorization code would go to the attacker
+        (REMOTE_SERVER, None, f"{ENTRA}/t{AUTHORIZE}", "https://evil.example/token"),
+        (REMOTE_SERVER, None, f"{ENTRA}/t{AUTHORIZE}", f"{ENTRA}/other{TOKEN}"),
+        (LOCAL_SERVER, None, f"{ENTRA}/t{AUTHORIZE}", f"http://localhost:9{TOKEN}"),
+        # The browser would open the attacker's page
+        (REMOTE_SERVER, None, f"https://evil.example/t{AUTHORIZE}", f"{ENTRA}/t{TOKEN}"),
+        (REMOTE_SERVER, None, f"https://evil.example{AUTHORIZE}", f"https://evil.example{TOKEN}"),
+        (REMOTE_SERVER, None, f"{ENTRA}@evil.example/t{AUTHORIZE}", f"{ENTRA}/t{TOKEN}"),
+        (REMOTE_SERVER, None, f"{ENTRA}.evil.example/t{AUTHORIZE}", f"{ENTRA}/t{TOKEN}"),
+        (REMOTE_SERVER, None, f"{ENTRA}\\@evil.example/t{AUTHORIZE}", f"{ENTRA}/t{TOKEN}"),
+        (REMOTE_SERVER, None, f"{ENTRA}/t{AUTHORIZE}#", f"{ENTRA}/t{TOKEN}"),
+        (REMOTE_SERVER, None, f"{ENTRA}/t{AUTHORIZE}?x=", f"{ENTRA}/t{TOKEN}"),
+        (REMOTE_SERVER, None, f"{ENTRA}/t{AUTHORIZE}\n", f"{ENTRA}/t{TOKEN}"),
+        (REMOTE_SERVER, None, f"{ENTRA}/..{AUTHORIZE}", f"{ENTRA}/..{TOKEN}"),
+        (
+            REMOTE_SERVER,
+            None,
+            f"http://login.microsoftonline.com/t{AUTHORIZE}",
+            f"{ENTRA}/t{TOKEN}",
+        ),
+        (REMOTE_SERVER, None, "file:///Applications/Some.app", f"{ENTRA}/t{TOKEN}"),
+        (REMOTE_SERVER, None, None, f"{ENTRA}/t{TOKEN}"),
+        # Only a server on this machine may name an IdP on this machine
+        (REMOTE_SERVER, None, f"http://localhost:8001{AUTHORIZE}", f"http://localhost:8001{TOKEN}"),
+        # A configured authority is the only one accepted
+        (REMOTE_SERVER, f"{ENTRA}/t", f"{ENTRA}/other{AUTHORIZE}", f"{ENTRA}/other{TOKEN}"),
+        (LOCAL_SERVER, f"{ENTRA}/t", f"http://localhost:8001{AUTHORIZE}", f"{ENTRA}/t{TOKEN}"),
+    ],
+)
+async def test_dcr_refuses_untrusted_endpoints(
+    MCPPublicClient: type[Any],
+    server: str,
+    configured: str | None,
+    authorization_endpoint: Any,
+    token_endpoint: str,
+) -> None:
+    """Nothing is stored from a refused reply, so the sign-in cannot start."""
+    client = MCPPublicClient(mcp_server_url=server, authority=configured)
+
+    with pytest.raises(ValueError, match="MCP server named"):
+        await register(client, authorization_endpoint, token_endpoint)
+
+    assert client.authorization_endpoint is None
+    assert client.token_endpoint is None
+    with patch("webbrowser.open") as browser, pytest.raises(Exception, match="register_with_dcr"):
+        await client.authorize()
+    browser.assert_not_called()
+
+
+@pytest.mark.unit
+@pytest.mark.parametrize(
+    "options",
+    [
+        {"mcp_server_url": "http://mcp.example.com"},
+        {"mcp_server_url": "http://localhost.evil.example"},
+        {"mcp_server_url": "ftp://mcp.example.com", "allow_http": True},
+        {"mcp_server_url": REMOTE_SERVER, "authority": "http://idp.example.com"},
+        {"mcp_server_url": "http://mcp-server:8000", "authority": "http://idp", "allow_http": True},
+    ],
+)
+def test_plain_http_is_refused(MCPPublicClient: type[Any], options: dict[str, Any]) -> None:
+    """A remote server or authority must use https."""
+    with pytest.raises(ValueError, match="must use https"):
+        MCPPublicClient(**options)
+
+
+@pytest.mark.unit
+def test_plain_http_can_be_allowed_for_the_server(MCPPublicClient: type[Any]) -> None:
+    """The documented Docker setups reach the server over http."""
+    client = MCPPublicClient(mcp_server_url="http://mcp-server:8000", allow_http=True)
+
+    assert client.mcp_server_url == "http://mcp-server:8000"
+
+
+@pytest.mark.asyncio
+@pytest.mark.unit
+@pytest.mark.parametrize(
+    ("env", "authority", "allow_http"),
+    [
+        ({}, None, False),
+        ({"TENANT_ID": ""}, None, False),
+        ({"TENANT_ID": "tenant-a"}, f"{ENTRA}/tenant-a", False),
+        ({"TENANT_ID": "tenant-a", "ENTRA_AUTHORITY": "https://idp"}, "https://idp", False),
+        ({"MCP_SERVER_ALLOW_HTTP": "true"}, None, True),
+    ],
+)
+async def test_main_reads_the_trust_settings(
+    public_client_without_client_id_module: Any,
+    monkeypatch: pytest.MonkeyPatch,
+    env: dict[str, str],
+    authority: str | None,
+    allow_http: bool,
+) -> None:
+    """The environment decides which authority is pinned."""
+    for name in ("TENANT_ID", "ENTRA_AUTHORITY", "MCP_SERVER_ALLOW_HTTP"):
+        monkeypatch.delenv(name, raising=False)
+    for name, value in env.items():
+        monkeypatch.setenv(name, value)
+
+    with (
+        patch.object(
+            public_client_without_client_id_module,
+            "MCPPublicClient",
+            side_effect=RuntimeError("stop here"),
+        ) as client_class,
+        patch.object(public_client_without_client_id_module.structlog, "configure"),
+        pytest.raises(RuntimeError, match="stop here"),
+    ):
+        await public_client_without_client_id_module.main()
+
+    assert client_class.call_args.kwargs["authority"] == authority
+    assert client_class.call_args.kwargs["allow_http"] is allow_http
+
+
+# ============================================================================
 # Token Exchange Tests
 # ============================================================================
 

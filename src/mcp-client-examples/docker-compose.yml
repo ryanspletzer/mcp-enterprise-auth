@@ -29,7 +29,9 @@ services:
       context: ./public-client-without-client-id
       dockerfile: Dockerfile
     environment:
+      - TENANT_ID=${TENANT_ID}
       - MCP_SERVER_URL=http://mcp-server:8000
+      - MCP_SERVER_ALLOW_HTTP=true  # Traffic stays on mcp-network
       - REDIRECT_URI=http://localhost:8080/callback
       - SCOPE=api://mcp-server/.default
     ports:
