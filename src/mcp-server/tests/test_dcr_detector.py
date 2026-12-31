@@ -178,3 +178,36 @@ class TestClientDetectorEdgeCases:
         )
         # Should still detect as Claude Code based on redirect_uri
         assert client_type == ClientType.CLAUDE_CODE
+
+    @pytest.mark.parametrize(
+        ("user_agent", "expected"),
+        [
+            ("Claude/1.0 (Desktop)", ClientType.CLAUDE_DESKTOP),
+            ("Anthropic app for desktop", ClientType.CLAUDE_DESKTOP),
+            ("claude claude/2.1 code", ClientType.CLAUDE_CODE),
+            ("Anthropic/1.0 CLI", ClientType.CLAUDE_CODE),
+            ("VisualStudio  Code/1.96", ClientType.VSCODE),
+            # The words count only in this order.
+            ("desktop claude", ClientType.GENERIC),
+            ("code cli claude anthropic", ClientType.GENERIC),
+            ("claude", ClientType.GENERIC),
+        ],
+    )
+    def test_detect_user_agent_words_in_order(
+        self, detector: ClientDetector, user_agent: str, expected: ClientType
+    ) -> None:
+        """Test that a User-Agent's words may be apart but must be in order."""
+        assert detector.detect(user_agent=user_agent) == expected
+
+    @pytest.mark.security
+    @pytest.mark.timeout(10)
+    @pytest.mark.parametrize("word", ["claude", "anthropic", "visual ", "visual studio "])
+    def test_detect_long_repetitive_user_agent_is_fast(
+        self, detector: ClientDetector, word: str
+    ) -> None:
+        """Test that a long User-Agent repeating a first word takes linear time.
+
+        This takes milliseconds; quadratic matching would run far past the timeout.
+        """
+        user_agent = word * 100_000
+        assert detector.get_confidence_score("x", user_agent) == (ClientType.GENERIC, 0.0)

@@ -15,7 +15,7 @@ import structlog
 from fastapi import APIRouter, Depends, HTTPException
 from fastapi.responses import JSONResponse
 
-from app.auth.middleware import AuthContext, get_auth_context
+from app.auth.middleware import AuthBeforeBodyRoute, AuthContext, get_auth_context
 
 from .models import (
     MCP_PROTOCOL_VERSION,
@@ -42,7 +42,7 @@ from .tools import tool_registry
 
 logger = structlog.get_logger()
 
-router = APIRouter(prefix="/mcp", tags=["MCP Protocol"])
+router = APIRouter(prefix="/mcp", tags=["MCP Protocol"], route_class=AuthBeforeBodyRoute)
 
 
 # ============================================================================

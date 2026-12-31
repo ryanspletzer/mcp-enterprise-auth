@@ -1,6 +1,7 @@
 """JWKS (JSON Web Key Set) cache for JWT signature verification."""
 
 import asyncio
+import time
 from datetime import UTC, datetime, timedelta
 from typing import Any
 
@@ -12,6 +13,14 @@ from app.utils.exceptions import JWKSError
 from app.utils.logging import get_logger
 
 logger = get_logger(__name__)
+
+# Minimum time between refreshes forced by a key ID missing from the cached set.
+# The kid is read from an unverified token, so anyone can send unknown ones.
+FORCED_REFRESH_MIN_INTERVAL_SECONDS = 30.0
+# Minimum time between a failed fetch and the next attempt.
+FAILED_FETCH_RETRY_SECONDS = 5.0
+# How long past its TTL the last good key set is still served while fetches fail.
+STALE_JWKS_GRACE_SECONDS = 3600
 
 
 class JWKSCache:
@@ -34,6 +43,12 @@ class JWKSCache:
 
         # TTL cache for JWKS
         self._cache: TTLCache[str, dict[str, Any]] = TTLCache(maxsize=1, ttl=self.cache_ttl)
+        # Last good key set, kept past the TTL to ride out failed fetches
+        self._last_good: TTLCache[str, dict[str, Any]] = TTLCache(
+            maxsize=1, ttl=self.cache_ttl + STALE_JWKS_GRACE_SECONDS
+        )
+        self._next_forced_refresh = 0.0
+        self._next_fetch_retry = 0.0
         self._lock = asyncio.Lock()
         self._last_fetch: datetime | None = None
 
@@ -73,14 +88,19 @@ class JWKSCache:
     async def get_jwks(self, force_refresh: bool = False) -> dict[str, Any]:
         """Get JWKS, fetching from Entra ID if not cached or expired.
 
+        If a fetch fails, the last good key set is returned while it is within its
+        grace period, and no new fetch is attempted for a short while.
+
         Args:
-            force_refresh: Force refresh even if cached
+            force_refresh: Force refresh even if cached, at most once per
+                FORCED_REFRESH_MIN_INTERVAL_SECONDS; sooner than that it is
+                treated as an ordinary read
 
         Returns:
             JWKS dictionary
 
         Raises:
-            JWKSError: If JWKS fetch fails
+            JWKSError: If JWKS fetch fails and there is no last good key set
         """
         # Check cache first (unless force refresh)
         if not force_refresh and "jwks" in self._cache:
@@ -89,17 +109,47 @@ class JWKSCache:
 
         # Acquire lock to prevent concurrent fetches
         async with self._lock:
+            now = time.monotonic()
+
+            if force_refresh and now < self._next_forced_refresh:
+                logger.debug("jwks_forced_refresh_throttled")
+                force_refresh = False
+
             # Double-check cache after acquiring lock
             if not force_refresh and "jwks" in self._cache:
                 logger.debug("jwks_cache_hit_after_lock")
                 return self._cache["jwks"]
 
+            # The last fetch has only just failed: answer without another attempt
+            if now < self._next_fetch_retry:
+                last_good = self._last_good.get("jwks")
+                if last_good is None:
+                    raise JWKSError(
+                        "JWKS unavailable: the last fetch failed",
+                        details={"jwks_url": self.jwks_url},
+                    )
+                return last_good
+
             # Fetch JWKS
             logger.info("jwks_fetching", url=self.jwks_url)
-            jwks = await self._fetch_jwks()
+            try:
+                jwks = await self._fetch_jwks()
+            except JWKSError:
+                self._next_fetch_retry = time.monotonic() + FAILED_FETCH_RETRY_SECONDS
+                last_good = self._last_good.get("jwks")
+                if last_good is None:
+                    raise
+                logger.warning("jwks_fetch_failed_serving_last_good")
+                return last_good
+            finally:
+                if force_refresh:
+                    self._next_forced_refresh = (
+                        time.monotonic() + FORCED_REFRESH_MIN_INTERVAL_SECONDS
+                    )
 
             # Cache JWKS
             self._cache["jwks"] = jwks
+            self._last_good["jwks"] = jwks
             self._last_fetch = datetime.now(UTC)
 
             logger.info(
@@ -213,6 +263,7 @@ class JWKSCache:
     def clear_cache(self) -> None:
         """Clear the JWKS cache."""
         self._cache.clear()
+        self._last_good.clear()
         logger.info("jwks_cache_cleared")
 
     @property

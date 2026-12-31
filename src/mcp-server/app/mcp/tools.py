@@ -282,6 +282,8 @@ _MAX_EXPRESSION_LENGTH = 200
 # Bound ** and pow() so a short expression cannot allocate a huge integer.
 _MAX_POWER_BASE = 1_000_000
 _MAX_POWER_EXPONENT = 100
+# Bound list repetition ([0] * n) so a short expression cannot build a huge list.
+_MAX_REPEATED_ELEMENTS = 1_000
 
 
 def _bounded_pow(base: Any, exponent: Any, *modulus: Any) -> Any:
@@ -291,10 +293,29 @@ def _bounded_pow(base: Any, exponent: Any, *modulus: Any) -> Any:
     return pow(base, exponent, *modulus)
 
 
+def _count_elements(value: Any) -> int:
+    """Count the elements of a list at every depth, nested lists included."""
+    if not isinstance(value, list):
+        return 0
+    return sum(1 + _count_elements(element) for element in value)
+
+
+def _bounded_mul(left: Any, right: Any) -> Any:
+    """Multiply, refusing list repetition large enough to exhaust CPU or memory."""
+    for operand, count in ((left, right), (right, left)):
+        if (
+            isinstance(operand, list)
+            and isinstance(count, int)
+            and _count_elements(operand) * count > _MAX_REPEATED_ELEMENTS
+        ):
+            raise ValueError("repeated list is too large")
+    return operator.mul(left, right)
+
+
 _BINARY_OPERATORS: dict[type[ast.operator], Callable[[Any, Any], Any]] = {
     ast.Add: operator.add,
     ast.Sub: operator.sub,
-    ast.Mult: operator.mul,
+    ast.Mult: _bounded_mul,
     ast.Div: operator.truediv,
     ast.FloorDiv: operator.floordiv,
     ast.Mod: operator.mod,
@@ -306,9 +327,22 @@ _UNARY_OPERATORS: dict[type[ast.unaryop], Callable[[Any], Any]] = {
     ast.USub: operator.neg,
 }
 
+
+def _bounded_round(number: Any, ndigits: Any = None) -> Any:
+    """round() that never builds a power of ten far larger than its operand.
+
+    For an int and a negative ndigits, round() computes 10 ** -ndigits exactly,
+    so round(1, -999999999) would hang the server. An int of b bits is less than
+    half of 10 ** n for every n > b, so the rounded value is then always 0.
+    """
+    if isinstance(number, int) and isinstance(ndigits, int) and -ndigits > number.bit_length():
+        return 0
+    return round(number, ndigits)
+
+
 _FUNCTIONS: dict[str, Callable[..., Any]] = {
     "abs": abs,
-    "round": round,
+    "round": _bounded_round,
     "min": min,
     "max": max,
     "sum": sum,

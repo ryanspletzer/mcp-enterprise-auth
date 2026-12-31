@@ -47,24 +47,27 @@ class ClientDetector:
         ],
     }
 
-    # User-Agent patterns for each client type
-    USER_AGENT_PATTERNS: ClassVar[dict[ClientType, list[re.Pattern[str]]]] = {
+    # User-Agent patterns for each client type - each entry is a list of parts that
+    # must ALL match, each one after the end of the part before it.
+    # Do not join parts with ".*": a header that repeats the first part and lacks the
+    # second then costs quadratic time, which blocks the event loop.
+    USER_AGENT_PATTERNS: ClassVar[dict[ClientType, list[list[re.Pattern[str]]]]] = {
         ClientType.VSCODE: [
-            re.compile(r"vscode", re.IGNORECASE),
-            re.compile(r"visual\s*studio\s*code", re.IGNORECASE),
+            [re.compile(r"vscode", re.IGNORECASE)],
+            [re.compile(r"visual\s*studio\s*code", re.IGNORECASE)],
         ],
         ClientType.CLAUDE_DESKTOP: [
-            re.compile(r"claude.*desktop", re.IGNORECASE),
-            re.compile(r"anthropic.*desktop", re.IGNORECASE),
+            [re.compile(r"claude", re.IGNORECASE), re.compile(r"desktop", re.IGNORECASE)],
+            [re.compile(r"anthropic", re.IGNORECASE), re.compile(r"desktop", re.IGNORECASE)],
         ],
         ClientType.CLAUDE_CODE: [
-            re.compile(r"claude.*code", re.IGNORECASE),
-            re.compile(r"claude.*cli", re.IGNORECASE),
-            re.compile(r"anthropic.*cli", re.IGNORECASE),
+            [re.compile(r"claude", re.IGNORECASE), re.compile(r"code", re.IGNORECASE)],
+            [re.compile(r"claude", re.IGNORECASE), re.compile(r"cli", re.IGNORECASE)],
+            [re.compile(r"anthropic", re.IGNORECASE), re.compile(r"cli", re.IGNORECASE)],
         ],
         ClientType.CHATGPT: [
-            re.compile(r"chatgpt", re.IGNORECASE),
-            re.compile(r"openai", re.IGNORECASE),
+            [re.compile(r"chatgpt", re.IGNORECASE)],
+            [re.compile(r"openai", re.IGNORECASE)],
         ],
     }
 
@@ -181,11 +184,30 @@ class ClientDetector:
         Returns:
             Client type or None if not detected
         """
-        for client_type, patterns in self.USER_AGENT_PATTERNS.items():
-            for pattern in patterns:
-                if pattern.search(user_agent):
+        for client_type, pattern_groups in self.USER_AGENT_PATTERNS.items():
+            for pattern_parts in pattern_groups:
+                if self._matches_in_order(pattern_parts, user_agent):
                     return client_type
         return None
+
+    @staticmethod
+    def _matches_in_order(parts: list[re.Pattern[str]], text: str) -> bool:
+        """Check that every part matches, each one after the end of the part before it.
+
+        Args:
+            parts: Patterns to find, in order
+            text: Text to search
+
+        Returns:
+            True if all parts are found in order
+        """
+        position = 0
+        for part in parts:
+            match = part.search(text, position)
+            if match is None:
+                return False
+            position = match.end()
+        return True
 
     def _detect_by_client_name(self, client_name: str) -> ClientType | None:
         """Detect client type by client name.

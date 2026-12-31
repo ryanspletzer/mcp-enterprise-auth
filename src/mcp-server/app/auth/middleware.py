@@ -1,14 +1,17 @@
 """Authentication middleware for MCP server."""
 
+from collections.abc import Callable, Coroutine
 from typing import Any
 
-from fastapi import Depends, HTTPException, Request, status
+from fastapi import Depends, HTTPException, Request, Response, status
+from fastapi.dependencies.models import Dependant
+from fastapi.routing import APIRoute
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 
 from app.auth.jwks_cache import JWKSCache
 from app.auth.jwt_validator import JWTValidator
 from app.auth.token_validator import TokenType, TokenValidator
-from app.config import Settings, get_settings
+from app.config import Settings
 from app.utils.exceptions import AuthenticationError, AuthorizationError, TokenExpiredError
 from app.utils.logging import get_logger
 
@@ -244,14 +247,12 @@ class AuthMiddleware:
 # Dependency for protecting routes
 async def get_auth_context(
     request: Request,
-    settings: Settings = Depends(get_settings),
     credentials: HTTPAuthorizationCredentials | None = Depends(security),
 ) -> AuthContext:
     """Dependency to get auth context in route handlers.
 
     Args:
         request: FastAPI request
-        settings: Application settings
         credentials: HTTP Authorization credentials
 
     Returns:
@@ -260,12 +261,46 @@ async def get_auth_context(
     Raises:
         HTTPException: If authentication fails
     """
-    # Create middleware instance (cached per request)
-    if not hasattr(request.state, "auth_middleware"):
-        request.state.auth_middleware = AuthMiddleware(settings)
+    # AuthBeforeBodyRoute has already authenticated this request
+    auth_context: AuthContext | None = getattr(request.state, "auth_context", None)
+    if auth_context is not None:
+        return auth_context
 
-    middleware: AuthMiddleware = request.state.auth_middleware
+    # One instance per application, so the JWKS cache outlives the request
+    middleware: AuthMiddleware = request.app.state.auth_middleware
     return await middleware(request, credentials)
+
+
+def _requires_auth(dependant: Dependant) -> bool:
+    """Check whether a route depends on get_auth_context, directly or indirectly."""
+    return any(
+        dependency.call is get_auth_context or _requires_auth(dependency)
+        for dependency in dependant.dependencies
+    )
+
+
+class AuthBeforeBodyRoute(APIRoute):
+    """Route that authenticates the caller before the request body is read.
+
+    FastAPI buffers and parses the body before it resolves dependencies, so with
+    get_auth_context alone a caller without a valid token still makes the server
+    hold a body of up to MAX_REQUEST_SIZE_BYTES, parsed, in memory.
+    Routes that do not depend on get_auth_context are unchanged.
+    """
+
+    def get_route_handler(self) -> Callable[[Request], Coroutine[Any, Any, Response]]:
+        """Wrap the default handler with authentication."""
+        handler = super().get_route_handler()
+        if not _requires_auth(self.dependant):
+            return handler
+
+        async def authenticate_then_handle(request: Request) -> Response:
+            request.state.auth_context = await get_auth_context(
+                request, credentials=await security(request)
+            )
+            return await handler(request)
+
+        return authenticate_then_handle
 
 
 # Dependency for requiring user tokens only
