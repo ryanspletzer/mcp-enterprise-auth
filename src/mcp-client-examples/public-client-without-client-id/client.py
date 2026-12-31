@@ -15,6 +15,7 @@ credentials.
 
 import asyncio
 import hashlib
+import re
 import secrets
 import webbrowser
 from base64 import urlsafe_b64encode
@@ -26,6 +27,29 @@ import httpx
 import structlog
 
 logger = structlog.get_logger()
+
+AUTHORIZE_PATH = "/oauth2/v2.0/authorize"
+TOKEN_PATH = "/oauth2/v2.0/token"  # noqa: S105 - a URL path, not a secret
+LOOPBACK_HOSTS = {"localhost", "127.0.0.1", "::1"}
+
+# Accepted when no authority is configured: any tenant on Microsoft's sign-in host,
+# and a mock IdP on this machine if the MCP server is on this machine too.
+ENTRA_AUTHORITY_PATTERN = re.compile(
+    r"https://login\.microsoftonline\.com/[A-Za-z0-9][A-Za-z0-9.-]*"
+)
+LOOPBACK_AUTHORITY_PATTERN = re.compile(r"https?://(localhost|127\.0\.0\.1|\[::1\])(:[0-9]+)?")
+
+
+def _is_loopback(url: str) -> bool:
+    """Check whether a URL points at this machine."""
+    return httpx.URL(url).host in LOOPBACK_HOSTS
+
+
+def _require_https(name: str, url: str, hint: str = "") -> None:
+    """Refuse a URL that someone on the network could intercept."""
+    scheme = httpx.URL(url).scheme
+    if scheme != "https" and not (scheme == "http" and _is_loopback(url)):
+        raise ValueError(f"{name} must use https unless it is on this machine: {url!r}{hint}")
 
 
 class OAuthCallbackHandler(BaseHTTPRequestHandler):
@@ -82,8 +106,31 @@ class MCPPublicClient:
         redirect_uri: str = "http://localhost:8080/callback",
         scope: str = "api://mcp-server/.default",
         user_agent: str = "Generic-MCP-Client/1.0",
+        authority: str | None = None,
+        allow_http: bool = False,
     ) -> None:
+        """Create a client.
+
+        Args:
+            mcp_server_url: MCP server that receives the user's access token
+            redirect_uri: Local URI for the OAuth callback
+            scope: Scope to request
+            user_agent: User-Agent for the server's client detection
+            authority: The only authorization server to sign in with, such as
+                https://login.microsoftonline.com/<tenant-id>
+            allow_http: Accept http for an MCP server that is not on this machine
+        """
         self.mcp_server_url = mcp_server_url.rstrip("/")
+        self.authority = authority.rstrip("/") if authority else None
+        if not (allow_http and httpx.URL(self.mcp_server_url).scheme == "http"):
+            _require_https(
+                "MCP_SERVER_URL",
+                self.mcp_server_url,
+                " (MCP_SERVER_ALLOW_HTTP=true accepts it on a network you trust)",
+            )
+        if self.authority:
+            _require_https("ENTRA_AUTHORITY", self.authority)
+
         self.redirect_uri = redirect_uri
         self.scope = scope
         self.user_agent = user_agent
@@ -105,6 +152,33 @@ class MCPPublicClient:
 
         return code_verifier, code_challenge
 
+    def _check_oauth_endpoints(self, authorization_endpoint: str, token_endpoint: str) -> None:
+        """Refuse OAuth endpoints outside the authorization server this client trusts.
+
+        The MCP server's reply names both endpoints. One is opened in the user's browser
+        and the other receives the authorization code and PKCE verifier, so a malicious
+        reply could show a fake sign-in page or steal the code.
+        """
+        authority = self.authority
+        if authority is None:
+            authority = str(authorization_endpoint).removesuffix(AUTHORIZE_PATH)
+            trusted = ENTRA_AUTHORITY_PATTERN.fullmatch(authority) or (
+                _is_loopback(self.mcp_server_url)
+                and LOOPBACK_AUTHORITY_PATTERN.fullmatch(authority)
+            )
+            if not trusted:
+                raise ValueError(
+                    f"MCP server named an untrusted authorization_endpoint: "
+                    f"{authorization_endpoint!r}. If you trust it, set ENTRA_AUTHORITY."
+                )
+
+        expected = (authority + AUTHORIZE_PATH, authority + TOKEN_PATH)
+        if (authorization_endpoint, token_endpoint) != expected:
+            raise ValueError(
+                f"MCP server named OAuth endpoints outside {authority}: "
+                f"{authorization_endpoint!r}, {token_endpoint!r}"
+            )
+
     async def register_with_dcr(self) -> dict:
         """Register with MCP server using DCR emulation."""
         logger.info("dcr_registration_starting", mcp_server_url=self.mcp_server_url)
@@ -124,7 +198,7 @@ class MCPPublicClient:
                 headers={"User-Agent": self.user_agent},
             )
 
-            if response.status_code != 200:
+            if response.status_code not in (200, 201):
                 logger.error(
                     "dcr_registration_failed",
                     status_code=response.status_code,
@@ -134,6 +208,10 @@ class MCPPublicClient:
 
             dcr_response = response.json()
             logger.info("dcr_registration_successful", client_id=dcr_response.get("client_id"))
+
+            self._check_oauth_endpoints(
+                dcr_response["authorization_endpoint"], dcr_response["token_endpoint"]
+            )
 
             self.client_id = dcr_response["client_id"]
             self.token_endpoint = dcr_response["token_endpoint"]
@@ -296,12 +374,18 @@ async def main() -> None:
     mcp_server_url = os.getenv("MCP_SERVER_URL", "http://localhost:8000")
     redirect_uri = os.getenv("REDIRECT_URI", "http://localhost:8080/callback")
     scope = os.getenv("SCOPE", "api://mcp-server/.default")
+    tenant_id = os.getenv("TENANT_ID")
+    authority = os.getenv("ENTRA_AUTHORITY") or (
+        f"https://login.microsoftonline.com/{tenant_id}" if tenant_id else None
+    )
+    allow_http = os.getenv("MCP_SERVER_ALLOW_HTTP", "").lower() == "true"
 
     logger.info(
         "client_starting",
         mcp_server_url=mcp_server_url,
         redirect_uri=redirect_uri,
         scope=scope,
+        authority=authority or "not pinned (any Entra ID tenant)",
     )
 
     # Create client
@@ -309,6 +393,8 @@ async def main() -> None:
         mcp_server_url=mcp_server_url,
         redirect_uri=redirect_uri,
         scope=scope,
+        authority=authority,
+        allow_http=allow_http,
     )
 
     try:

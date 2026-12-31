@@ -73,6 +73,16 @@ cp .env.example .env
 # Edit .env with your configuration
 ```
 
+The client reads environment variables and does not load `.env` itself,
+so export the values before you run it (for example `set -a; source .env; set +a`).
+
+| Variable | Default | Purpose |
+| --- | --- | --- |
+| `MCP_SERVER_URL` | `http://localhost:8000` | Server that receives your access token |
+| `TENANT_ID` | Not set | The only Entra ID tenant to sign in with (recommended) |
+| `ENTRA_AUTHORITY` | Not set | The only authorization server to sign in with; overrides `TENANT_ID` |
+| `MCP_SERVER_ALLOW_HTTP` | `false` | Accept `http` for a server that is not on this machine |
+
 ### 3. Run the Client
 
 ```bash
@@ -115,6 +125,12 @@ POST /dcr/register
   ...
 }
 ```
+
+Before it uses the two endpoints, the client checks that they belong to a trusted authorization server:
+
+- **`TENANT_ID` or `ENTRA_AUTHORITY` set:** only that tenant or authority.
+- **Neither set:** any tenant on `https://login.microsoftonline.com`.
+  If the MCP server runs on this machine, a mock IdP on this machine is accepted too.
 
 ### Step 2: OAuth Authorization
 
@@ -182,6 +198,7 @@ docker build -t mcp-client-no-creds .
 # Run with environment variables
 docker run --rm \
   -e MCP_SERVER_URL=http://host.docker.internal:8000 \
+  -e MCP_SERVER_ALLOW_HTTP=true \
   -e REDIRECT_URI=http://localhost:8080/callback \
   -p 8080:8080 \
   mcp-client-no-creds
@@ -219,6 +236,20 @@ export SCOPE="api://mcp-server/mcp.read api://mcp-server/mcp.write"
 - Check that DCR endpoints are enabled in server configuration
 - Verify redirect_uri is in the allowed list
 
+### "MCP server named an untrusted authorization_endpoint" or "OAuth endpoints outside"
+
+The server wants you to sign in somewhere this client does not trust.
+
+- Check that `MCP_SERVER_URL` is the server you meant to use
+- Check that `TENANT_ID` is written exactly as in the server's `ENTRA_TENANT_ID`
+- For a national cloud or another identity provider, set `ENTRA_AUTHORITY`.
+  Get the value from your administrator, not from the error message
+
+### "MCP_SERVER_URL must use https"
+
+- Use the server's `https` address
+- On a network you trust, such as a local Docker network, set `MCP_SERVER_ALLOW_HTTP=true`
+
 ### "Token exchange failed"
 
 - Verify the client_id from DCR matches Entra ID registration
@@ -244,6 +275,11 @@ And update the Entra ID app registration redirect URIs accordingly.
 
 ## Security Notes
 
+- **You choose who gets the token** - The client sends your access token to `MCP_SERVER_URL`.
+  A malicious server could use it to act as you on the real one, so connect only to servers you trust
+- **Pin your tenant** - Without `TENANT_ID` or `ENTRA_AUTHORITY`,
+  a malicious server can send you to a Microsoft sign-in page for a tenant of its own
+- **HTTPS for remote servers** - Plain `http` is refused unless the server is on this machine or you allow it
 - **PKCE required** - Protects against authorization code interception
 - **Public client** - No client_secret (can't be kept secret in browser/desktop app)
 - **Local redirect** - Callback to localhost only
