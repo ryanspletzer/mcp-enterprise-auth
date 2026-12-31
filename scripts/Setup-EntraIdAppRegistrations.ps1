@@ -1,4 +1,4 @@
-#Requires -Version 7.4
+#Requires -Version 7.6
 #Requires -Modules Microsoft.Graph.Authentication, Microsoft.Graph.Applications
 
 <#
@@ -58,7 +58,7 @@
     - Microsoft.Graph.Authentication
     - Microsoft.Graph.Applications
 
-    Install with: Install-PSResource -Name Microsoft.Graph -Scope CurrentUser
+    Install with: Install-PSResource -Name Microsoft.Graph.Authentication, Microsoft.Graph.Applications -Scope CurrentUser
 
     The clients do not use the device code flow, which attackers use for phishing.
     Consider blocking it for the tenant with a Conditional Access policy.
