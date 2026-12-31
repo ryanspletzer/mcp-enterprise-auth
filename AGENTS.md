@@ -562,7 +562,7 @@ and performs comprehensive JWT validation.
 `.github/workflows/ci.yml` runs these repository-wide checks in addition to the per-project jobs.
 Run each from the repo root:
 
-- Markdown: `npx --yes markdownlint-cli2@0.24.2 "**/*.md" "#node_modules"`
+- Markdown: `npx --yes markdownlint-cli2@0.25.0 "**/*.md" "#node_modules"`
 - Workflow validity: `actionlint`
 - Workflow audit (config in `.github/zizmor.yml`):
   `uvx --exclude-newer "3 days" zizmor@1.33.1 .github/`
