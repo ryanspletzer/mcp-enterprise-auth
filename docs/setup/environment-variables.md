@@ -247,19 +247,25 @@ These are the client IDs of app registrations created in Entra ID for each MCP c
 
 ---
 
-### Token Revocation (Optional)
+### Token Revocation (Not Implemented)
+
+The server does not check for revoked tokens yet:
+a token stays valid until it expires.
+The Redis settings below are reserved for that feature and have no effect.
 
 #### `ENABLE_TOKEN_REVOCATION`
 
 - **Type**: Boolean
 - **Required**: No
 - **Default**: `false`
-- **Description**: Enable token revocation checking via Redis cache.
+- **Description**: Must be `false`.
+  The server refuses to start when it is `true`,
+  so that nobody relies on a check that does not happen.
 
 #### `REDIS_URL`
 
 - **Type**: URL
-- **Required**: If `ENABLE_TOKEN_REVOCATION=true`
+- **Required**: No
 - **Example**: `redis://localhost:6379/0`
 - **Description**: Redis connection string for token revocation cache.
 
@@ -294,6 +300,11 @@ These are the client IDs of app registrations created in Entra ID for each MCP c
 - **Required**: No
 - **Default**: `10`
 - **Description**: Rate limit for DCR requests per IP address per minute.
+  Requests over the limit get `429 Too Many Requests`.
+  The minimum is `1`.
+  Each server process counts separately, so with several workers a client can make more requests in total.
+  Behind a load balancer, set uvicorn's `--forwarded-allow-ips` to the balancer's address.
+  Otherwise all clients share the balancer's address, and one limit.
 
 ---
 
