@@ -8,10 +8,23 @@ import structlog
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
-from structlog.typing import Processor
+from structlog.typing import EventDict, Processor, WrappedLogger
 
 from app.config.settings import get_settings
 from app.endpoints import authorize, discovery, token
+
+
+def escape_control_characters(
+    _logger: WrappedLogger, _method: str, event_dict: EventDict
+) -> EventDict:
+    """Stop logged values, such as a username, from controlling the terminal or forging lines.
+
+    ConsoleRenderer prints most strings as they are, terminal escape sequences included.
+    """
+    for key, value in event_dict.items():
+        if isinstance(value, str) and not value.isprintable():
+            event_dict[key] = repr(value)
+    return event_dict
 
 
 def setup_logging(log_level: str = "INFO", log_format: str = "json") -> None:
@@ -25,7 +38,7 @@ def setup_logging(log_level: str = "INFO", log_format: str = "json") -> None:
     if log_format == "json":
         processors.append(structlog.processors.JSONRenderer())
     else:
-        processors.append(structlog.dev.ConsoleRenderer())
+        processors += [escape_control_characters, structlog.dev.ConsoleRenderer()]
 
     structlog.configure(
         processors=processors,
