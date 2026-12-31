@@ -26,5 +26,6 @@ echo -e "${GREEN}Running MCP client example tests...${NC}"
 echo -e "${YELLOW}Working directory: $(pwd)${NC}"
 echo ""
 
-# Run tests with uv (using python -m pytest for reliable execution)
-uv run python -m pytest tests/ "$@"
+# Run tests with uv (using python -m pytest for reliable execution).
+# The e2e tests need a browser and a manual sign-in: run-interactive-tests.sh runs them.
+uv run python -m pytest tests/ -m "not e2e" "$@"
