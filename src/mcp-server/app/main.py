@@ -262,4 +262,6 @@ if __name__ == "__main__":
         port=settings.MCP_SERVER_PORT,
         reload=settings.DEBUG_MODE,
         log_level=settings.LOG_LEVEL.lower(),
+        # httptools, the default, puts no limit on the size of request headers
+        http="h11",
     )

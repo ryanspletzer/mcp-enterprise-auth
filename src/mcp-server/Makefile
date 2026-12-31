@@ -123,10 +123,10 @@ docker-test: ## Run tests in Docker
 	docker-compose -f ../docker-compose.yml run --rm mcp-server uv run pytest
 
 run: check-uv ## Run development server
-	uv run python -m uvicorn app.main:app --reload --port 8000
+	uv run python -m uvicorn app.main:app --reload --port 8000 --http h11
 
 run-prod: check-uv ## Run production server
-	uv run python -m uvicorn app.main:app --host 0.0.0.0 --port 8000 --workers 4
+	uv run python -m uvicorn app.main:app --host 0.0.0.0 --port 8000 --workers 4 --http h11
 
 # CI/CD targets
 ci-test: clean check-uv ## Run tests for CI/CD
@@ -167,7 +167,7 @@ cov-report: ## Open coverage report in browser
 # Documentation
 docs-serve: check-uv ## Serve API documentation (Swagger UI)
 	@echo "$(GREEN)Starting server on http://localhost:8000/docs$(NC)"
-	uv run python -m uvicorn app.main:app --reload --port 8000
+	uv run python -m uvicorn app.main:app --reload --port 8000 --http h11
 
 # Quick feedback loop for Claude Code
 quick: clean test-fast ## Quick test run (fast, minimal output)
