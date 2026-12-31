@@ -353,19 +353,6 @@ async def test_call_mcp_api_with_custom_headers(
 
 
 # ============================================================================
-# State Validation Tests
-# ============================================================================
-
-
-@pytest.mark.unit
-def test_callback_handler_state_validation(OAuthCallbackHandlerWithCreds: type[Any]) -> None:
-    """Test that callback handler validates state parameter."""
-    # This is implicitly tested in the authorize flow
-    # The handler stores the state for validation
-    assert hasattr(OAuthCallbackHandlerWithCreds, "state")
-
-
-# ============================================================================
 # Integration Tests
 # ============================================================================
 

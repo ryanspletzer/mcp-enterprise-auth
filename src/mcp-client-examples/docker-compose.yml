@@ -15,6 +15,7 @@ services:
       - CLIENT_SECRET=${SP_CLIENT_SECRET}
       - TENANT_ID=${TENANT_ID}
       - MCP_SERVER_URL=http://mcp-server:8000
+      - MCP_SERVER_ALLOW_HTTP=true  # Traffic stays on mcp-network
       - SCOPE=api://mcp-server/.default
     networks:
       - mcp-network
@@ -53,6 +54,7 @@ services:
       - CLIENT_ID=${PUBLIC_CLIENT_ID}
       - TENANT_ID=${TENANT_ID}
       - MCP_SERVER_URL=http://mcp-server:8000
+      - MCP_SERVER_ALLOW_HTTP=true  # Traffic stays on mcp-network
       - REDIRECT_URI=http://localhost:8080/callback
       - SCOPE=api://mcp-server/.default
     ports:
@@ -75,6 +77,7 @@ services:
       - CLIENT_SECRET=${CONFIDENTIAL_CLIENT_SECRET}
       - TENANT_ID=${TENANT_ID}
       - MCP_SERVER_URL=http://mcp-server:8000
+      - MCP_SERVER_ALLOW_HTTP=true  # Traffic stays on mcp-network
       - REDIRECT_URI=http://localhost:8080/callback
       - SCOPE=api://mcp-server/.default
     ports:

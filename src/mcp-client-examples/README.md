@@ -254,6 +254,7 @@ docker run --rm \
   -e CLIENT_ID=... \
   -e TENANT_ID=... \
   -e MCP_SERVER_URL=http://host.docker.internal:8000 \
+  -e MCP_SERVER_ALLOW_HTTP=true \
   mcp-client-<type>
 ```
 

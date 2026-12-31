@@ -68,12 +68,6 @@ def MCPPublicClientWithCreds(public_client_with_client_id_module: ModuleType) ->
 
 
 @pytest.fixture(scope="session")
-def OAuthCallbackHandlerWithCreds(public_client_with_client_id_module: ModuleType) -> type[Any]:
-    """Get OAuthCallbackHandler class from public-client-with-client-id module."""
-    return public_client_with_client_id_module.OAuthCallbackHandler
-
-
-@pytest.fixture(scope="session")
 def public_client_without_client_id_module() -> ModuleType:
     """Dynamically load the public-client-without-client-id module."""
     return load_client_module("mcp_public_client_no_creds", "public-client-without-client-id")

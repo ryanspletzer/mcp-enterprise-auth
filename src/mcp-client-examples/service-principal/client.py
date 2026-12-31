@@ -20,6 +20,38 @@ import structlog
 
 logger = structlog.get_logger()
 
+LOOPBACK_HOSTS = {"localhost", "127.0.0.1", "::1"}
+
+
+def _require_https(url: str, allow_http: bool) -> None:
+    """Refuse a server URL that would let someone on the network read the access token."""
+    parsed = httpx.URL(url)
+    if parsed.scheme == "https":
+        return
+    if parsed.scheme == "http" and (allow_http or parsed.host in LOOPBACK_HOSTS):
+        return
+    raise ValueError(
+        f"MCP_SERVER_URL must use https unless it is on this machine: {url!r} "
+        "(MCP_SERVER_ALLOW_HTTP=true accepts http on a network you trust)"
+    )
+
+
+def _describe_error(response: httpx.Response) -> str:
+    """Describe an error response without trusting its body.
+
+    The body is shortened, and repr() escapes characters that could control the terminal
+    or forge a log line.
+    """
+    return f"HTTP {response.status_code}: {response.text[:500]!r}"
+
+
+def _escape_log_values(_logger: Any, _method: str, event_dict: dict[str, Any]) -> dict[str, Any]:
+    """Escape logged strings that contain control characters, such as values from a server."""
+    return {
+        key: repr(value) if isinstance(value, str) and not value.isprintable() else value
+        for key, value in event_dict.items()
+    }
+
 
 class MCPServicePrincipalClient:
     """MCP Service Principal Client using Client Credentials flow."""
@@ -31,6 +63,7 @@ class MCPServicePrincipalClient:
         tenant_id: str,
         mcp_server_url: str,
         scope: str = "api://mcp-server/.default",
+        allow_http: bool = False,
     ) -> None:
         """
         Initialize service principal client.
@@ -41,11 +74,13 @@ class MCPServicePrincipalClient:
             tenant_id: Directory (tenant) ID from Entra ID
             mcp_server_url: MCP server base URL
             scope: OAuth scope (use .default for all configured permissions)
+            allow_http: Accept http for an MCP server that is not on this machine
         """
         self.client_id = client_id
         self.client_secret = client_secret
         self.tenant_id = tenant_id
         self.mcp_server_url = mcp_server_url.rstrip("/")
+        _require_https(self.mcp_server_url, allow_http)
         self.scope = scope
         self.access_token: str | None = None
         self.token_expires_at: int | None = None
@@ -86,12 +121,9 @@ class MCPServicePrincipalClient:
             )
 
             if response.status_code != 200:
-                logger.error(
-                    "token_acquisition_failed",
-                    status_code=response.status_code,
-                    response=response.text,
-                )
-                raise Exception(f"Token acquisition failed: {response.text}")
+                error = _describe_error(response)
+                logger.error("token_acquisition_failed", error=error)
+                raise Exception(f"Token acquisition failed: {error}")
 
             token_response = response.json()
             self.access_token = token_response["access_token"]
@@ -137,13 +169,16 @@ class MCPServicePrincipalClient:
         logger.debug("using_cached_token", time_until_expiry=time_until_expiry)
         return self.access_token
 
-    async def call_mcp_api(self, endpoint: str, method: str = "GET", **kwargs: Any) -> dict:
+    async def call_mcp_api(
+        self, endpoint: str, method: str = "GET", *, send_token: bool = True, **kwargs: Any
+    ) -> dict:
         """
         Make authenticated call to MCP API.
 
         Args:
             endpoint: API endpoint path (e.g., "/api/me")
             method: HTTP method (default: GET)
+            send_token: Send the access token (not needed for public endpoints)
             **kwargs: Additional httpx request parameters
 
         Returns:
@@ -152,27 +187,24 @@ class MCPServicePrincipalClient:
         Raises:
             Exception: If API call fails
         """
-        # Ensure we have a valid token
-        token = await self.ensure_token()
-
         url = f"{self.mcp_server_url}{endpoint}"
-        headers = {
-            "Authorization": f"Bearer {token}",
-            **kwargs.pop("headers", {}),
-        }
+        headers = kwargs.pop("headers", {})
+        if send_token:
+            # Ensure we have a valid token
+            token = await self.ensure_token()
+            headers = {"Authorization": f"Bearer {token}", **headers}
 
         logger.info("calling_mcp_api", method=method, endpoint=endpoint)
 
-        async with httpx.AsyncClient() as client:
+        # Over http, a proxy from the environment would see the token
+        trust_env = httpx.URL(url).scheme == "https"
+        async with httpx.AsyncClient(trust_env=trust_env) as client:
             response = await client.request(method, url, headers=headers, **kwargs)
 
             if response.status_code >= 400:
-                logger.error(
-                    "mcp_api_call_failed",
-                    status_code=response.status_code,
-                    response=response.text,
-                )
-                raise Exception(f"MCP API call failed: {response.text}")
+                error = _describe_error(response)
+                logger.error("mcp_api_call_failed", error=error)
+                raise Exception(f"MCP API call failed: {error}")
 
             logger.info("mcp_api_call_successful", status_code=response.status_code)
             return response.json()
@@ -204,6 +236,7 @@ async def main() -> None:
         processors=[
             structlog.processors.TimeStamper(fmt="iso"),
             structlog.processors.add_log_level,
+            _escape_log_values,
             structlog.dev.ConsoleRenderer(),
         ]
     )
@@ -214,6 +247,7 @@ async def main() -> None:
     tenant_id = os.getenv("TENANT_ID")
     mcp_server_url = os.getenv("MCP_SERVER_URL", "http://localhost:8000")
     scope = os.getenv("SCOPE", "api://mcp-server/.default")
+    allow_http = os.getenv("MCP_SERVER_ALLOW_HTTP", "").lower() == "true"
 
     if not client_id or not client_secret or not tenant_id:
         logger.error(
@@ -240,6 +274,7 @@ async def main() -> None:
         tenant_id=tenant_id,
         mcp_server_url=mcp_server_url,
         scope=scope,
+        allow_http=allow_http,
     )
 
     try:
@@ -252,7 +287,7 @@ async def main() -> None:
         logger.info("=== Step 2: MCP API Calls ===")
 
         # Health check (no auth required)
-        health = await client.call_mcp_api("/health")
+        health = await client.call_mcp_api("/health", send_token=False)
         logger.info("health_check", result=health)
 
         # Get service principal info
@@ -288,6 +323,7 @@ async def run_automated_task() -> None:
         processors=[
             structlog.processors.TimeStamper(fmt="iso"),
             structlog.processors.add_log_level,
+            _escape_log_values,
             structlog.dev.ConsoleRenderer(),
         ]
     )
@@ -300,12 +336,13 @@ async def run_automated_task() -> None:
         client_secret=os.getenv("CLIENT_SECRET"),
         tenant_id=os.getenv("TENANT_ID"),
         mcp_server_url=os.getenv("MCP_SERVER_URL", "http://localhost:8000"),
+        allow_http=os.getenv("MCP_SERVER_ALLOW_HTTP", "").lower() == "true",
     )
 
     # Perform automated operations
     try:
         # Example: Call MCP API endpoints without user interaction
-        health = await client.call_mcp_api("/health")
+        health = await client.call_mcp_api("/health", send_token=False)
         logger.info("health_check_passed", status=health.get("status"))
 
         # Example: Process data
