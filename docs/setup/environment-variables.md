@@ -392,6 +392,11 @@ These are the client IDs of app registrations created in Entra ID for each MCP c
   `POST /dcr/register` needs no token, so its limit is 64 KB,
   or this value when it is smaller.
   The `/mcp/*` endpoints that need a token check it before they read the body.
+- **Request headers**: Not covered by this setting.
+  The request line and headers are limited to 64 KB by uvicorn's `h11` parser,
+  which the Dockerfile, the Makefile, and `python -m app.main` select.
+  If you start uvicorn another way, pass `--http h11`:
+  its default parser has no limit.
 
 ---
 
