@@ -290,4 +290,5 @@ Optional but recommended for high-security scenarios:
 2. **Check on critical operations** (not every request for performance)
 3. **TTL matches token expiration**
 
-For this demo, we'll implement basic revocation support that can be enabled via config.
+This demo does not implement revocation.
+The server refuses to start with `ENABLE_TOKEN_REVOCATION=true`.

@@ -239,9 +239,39 @@ class TestRateLimiting:
 
     def test_dcr_rate_limit(self, client: TestClient, vscode_dcr_request: dict[str, Any]) -> None:
         """Test DCR endpoint has rate limiting."""
-        # Note: This test may not work properly without Redis
-        # and proper rate limiting configuration
-        pytest.skip("Rate limiting requires proper setup")
+        allowed = [client.post("/dcr/register", json=vscode_dcr_request) for _ in range(10)]
+        refused = client.post("/dcr/register", json=vscode_dcr_request)
+
+        assert [response.status_code for response in allowed] == [201] * 10
+        assert refused.status_code == 429
+        assert refused.headers["retry-after"] == "60"
+        assert client.get("/health").status_code == 200
+
+    def test_dcr_rate_limit_counts_invalid_requests(self, client: TestClient) -> None:
+        """A client cannot avoid the limit with requests that fail validation."""
+        statuses = [client.post("/dcr/register", json={}).status_code for _ in range(11)]
+
+        assert statuses == [422] * 10 + [429]
+
+    async def test_dcr_rate_limit_is_per_address_and_configurable(
+        self,
+        test_settings: Settings,
+        monkeypatch: pytest.MonkeyPatch,
+        vscode_dcr_request: dict[str, Any],
+    ) -> None:
+        """DCR_RATE_LIMIT_PER_MINUTE applies to each client address on its own."""
+        settings = test_settings.model_copy(update={"DCR_RATE_LIMIT_PER_MINUTE": 2})
+        monkeypatch.setattr("app.main.get_settings", lambda: settings)
+        app = create_app()
+
+        async def register(address: str) -> int:
+            transport = ASGITransport(app=app, client=(address, 1234))
+            async with AsyncClient(transport=transport, base_url="http://127.0.0.1") as ac:
+                response = await ac.post("/dcr/register", json=vscode_dcr_request)
+            return response.status_code
+
+        assert [await register("192.0.2.1") for _ in range(3)] == [201, 201, 429]
+        assert await register("192.0.2.2") == 201
 
 
 class CountedBody:

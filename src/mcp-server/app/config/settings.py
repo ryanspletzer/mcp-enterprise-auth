@@ -172,17 +172,22 @@ class Settings(BaseSettings):
     # -------------------------------------------------------------------------
     # Token Revocation (Optional)
     # -------------------------------------------------------------------------
-    ENABLE_TOKEN_REVOCATION: bool = Field(default=False, description="Enable token revocation")
+    ENABLE_TOKEN_REVOCATION: bool = Field(
+        default=False, description="Enable token revocation (not implemented: must be false)"
+    )
     REDIS_URL: str | None = Field(None, description="Redis connection string")
     REDIS_PASSWORD: str | None = Field(None, description="Redis password")
     REVOCATION_CACHE_TTL_SECONDS: int = Field(default=3600, description="Revocation cache TTL")
 
-    @field_validator("REDIS_URL")
+    @field_validator("ENABLE_TOKEN_REVOCATION")
     @classmethod
-    def validate_redis_url(cls, v: str | None, info: ValidationInfo) -> str | None:
-        """Validate Redis URL if revocation is enabled."""
-        if info.data.get("ENABLE_TOKEN_REVOCATION") and not v:
-            raise ValueError("REDIS_URL is required when ENABLE_TOKEN_REVOCATION is True")
+    def validate_token_revocation(cls, v: bool) -> bool:
+        """Refuse to start with a protection that would not work."""
+        if v:
+            raise ValueError(
+                "Token revocation is not implemented: revoked tokens would stay valid "
+                "until they expire. Set ENABLE_TOKEN_REVOCATION=false."
+            )
         return v
 
     # -------------------------------------------------------------------------
@@ -190,7 +195,7 @@ class Settings(BaseSettings):
     # -------------------------------------------------------------------------
     ENABLE_DCR_ENDPOINT: bool = Field(default=True, description="Enable DCR endpoint")
     DCR_RATE_LIMIT_PER_MINUTE: int = Field(
-        default=10, description="DCR rate limit per IP per minute"
+        default=10, ge=1, description="DCR rate limit per IP per minute"
     )
 
     # -------------------------------------------------------------------------

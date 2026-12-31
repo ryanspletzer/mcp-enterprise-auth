@@ -4,27 +4,22 @@ from typing import Annotated, Any
 
 from fastapi import APIRouter, Depends, Header, HTTPException, Request, status
 from pydantic import BaseModel, FailFast, Field
-from slowapi import Limiter
-from slowapi.util import get_remote_address
 
 from app.config import Settings, get_settings
 from app.dcr.client_detector import ClientDetector
 from app.dcr.client_registry import ClientRegistry
+from app.dcr.rate_limit import RateLimitedRoute
 from app.utils.exceptions import DCRError
 from app.utils.logging import get_logger
 
 logger = get_logger(__name__)
 
 # Create router
-router = APIRouter(prefix="/dcr", tags=["DCR Emulation"])
+router = APIRouter(prefix="/dcr", tags=["DCR Emulation"], route_class=RateLimitedRoute)
 
 # Registration needs no token, so its body limit is far below MAX_REQUEST_SIZE_BYTES.
 # A registration request is normally under 2 KB.
 DCR_MAX_BODY_SIZE_BYTES = 64 * 1024
-
-# Rate limiter
-limiter = Limiter(key_func=get_remote_address)
-
 
 # Validation stops at the first bad item. With an error for every item, a 64 KB
 # request would produce an error response of several megabytes.
@@ -117,9 +112,7 @@ async def register_client(
         )
 
     try:
-        # Rate limiting (configured in settings)
-        # This is handled by middleware, but we log it
-        client_ip = get_remote_address(request)
+        client_ip = request.client.host if request.client else "unknown"
         logger.info(
             "dcr_request_received",
             client_ip=client_ip,

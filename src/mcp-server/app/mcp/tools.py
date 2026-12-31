@@ -13,6 +13,7 @@ import ast
 import math
 import operator
 import random
+import secrets
 import uuid
 from collections.abc import Callable
 from datetime import UTC, datetime
@@ -484,7 +485,9 @@ def generate_uuid_tool(arguments: dict[str, Any]) -> ToolCallResponse:
     version = arguments.get("version", 4)
 
     if version == 1:
-        new_uuid = uuid.uuid1()
+        # A random node instead of the default, which is this host's MAC address.
+        # RFC 9562 sets the multicast bit (1 << 40) to mark it as random.
+        new_uuid = uuid.uuid1(node=secrets.randbits(48) | (1 << 40))
         uuid_type = "UUID v1 (time-based)"
     else:
         new_uuid = uuid.uuid4()

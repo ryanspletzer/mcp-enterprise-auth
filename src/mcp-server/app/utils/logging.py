@@ -2,10 +2,12 @@
 
 import logging
 import sys
+import textwrap
 from typing import Any, Protocol, cast
 
 import structlog
 from pythonjsonlogger import jsonlogger
+from structlog.typing import EventDict, WrappedLogger
 
 from app.config import Settings
 
@@ -39,6 +41,37 @@ class StructuredLogger(Protocol):
     def exception(self, event: str, **kwargs: Any) -> None:
         """Log an exception with traceback."""
         ...
+
+
+def _escape(text: str, keep: str = "") -> str:
+    """Escape characters that a terminal would not print as they are."""
+    return "".join(
+        char if char.isprintable() or char in keep else char.encode("unicode_escape").decode()
+        for char in text
+    )
+
+
+def escape_control_characters(
+    _logger: WrappedLogger, _method: str, event_dict: EventDict
+) -> EventDict:
+    """Stop logged values from controlling the terminal or forging log lines.
+
+    Values can come from callers without a token. ConsoleRenderer prints most strings
+    as they are, terminal escape sequences included. It must run after format_exc_info.
+
+    Tracebacks keep their line breaks, but every line is indented,
+    so a line break in an exception message cannot start a line that looks like a log entry.
+    """
+    for key, value in event_dict.items():
+        if not isinstance(value, str):
+            continue
+        if key in ("exception", "stack"):
+            event_dict[key] = textwrap.indent(
+                _escape(value, keep="\n\t"), "    ", predicate=lambda _line: True
+            )
+        else:
+            event_dict[key] = _escape(value)
+    return event_dict
 
 
 def setup_logging(settings: Settings) -> None:
@@ -90,10 +123,11 @@ def setup_logging(settings: Settings) -> None:
             structlog.processors.StackInfoRenderer(),
             structlog.processors.format_exc_info,
             structlog.processors.UnicodeDecoder(),
-            (
-                structlog.processors.JSONRenderer()
+            # JSON escapes control characters itself
+            *(
+                [structlog.processors.JSONRenderer()]
                 if settings.LOG_FORMAT == "json"
-                else structlog.dev.ConsoleRenderer()
+                else [escape_control_characters, structlog.dev.ConsoleRenderer()]
             ),
         ],
         context_class=dict,

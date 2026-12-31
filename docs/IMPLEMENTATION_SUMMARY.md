@@ -224,7 +224,7 @@ All flows validated with proper JWT checking and permission enforcement.
 
 ### Advanced Features
 
-- [ ] Token revocation checking (Redis cache ready but not implemented)
+- [ ] Token revocation checking (not implemented: the server refuses to start with it enabled)
 - [ ] MFA enforcement
 - [ ] Conditional access policy checking
 - [ ] Certificate-based authentication for service principals
@@ -280,7 +280,7 @@ FastAPI Application
 
 1. TLS/HTTPS (at deployment level)
 2. CORS (FastAPI middleware)
-3. Rate Limiting (SlowAPI)
+3. Rate Limiting (DCR endpoints)
 4. JWT Signature Verification (JWKS)
 5. JWT Claims Validation (8 checks)
 6. Permission Validation (scopes/roles)

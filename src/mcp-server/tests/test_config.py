@@ -70,6 +70,16 @@ class TestSettings:
         assert "GET" in methods
         assert "POST" in methods
 
+    def test_token_revocation_is_refused(self) -> None:
+        """The server must not start with a protection that is not implemented."""
+        with pytest.raises(ValidationError, match="not implemented"):
+            Settings(ENABLE_TOKEN_REVOCATION=True, REDIS_URL="redis://localhost:6379/0")
+
+    def test_dcr_rate_limit_must_be_positive(self) -> None:
+        """A limit of 0 would refuse every registration."""
+        with pytest.raises(ValidationError, match="DCR_RATE_LIMIT_PER_MINUTE"):
+            Settings(DCR_RATE_LIMIT_PER_MINUTE=0)
+
     def test_validate_scopes_all(self) -> None:
         """Test validate_scopes_all returns correct boolean."""
         # With REQUIRED_SCOPES_ALL

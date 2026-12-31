@@ -7,14 +7,10 @@ from typing import Any
 from fastapi import Depends, FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
-from slowapi import Limiter, _rate_limit_exceeded_handler
-from slowapi.errors import RateLimitExceeded
-from slowapi.middleware import SlowAPIMiddleware
-from slowapi.util import get_remote_address
 
 from app.auth.middleware import AuthContext, AuthMiddleware, get_auth_context
 from app.config import get_settings
-from app.dcr import DCR_MAX_BODY_SIZE_BYTES, dcr_router
+from app.dcr import DCR_MAX_BODY_SIZE_BYTES, DCRRateLimiter, dcr_router
 from app.discovery.endpoints import router as discovery_router
 from app.mcp import mcp_router
 from app.utils.exceptions import MCPError
@@ -102,12 +98,6 @@ def create_app() -> FastAPI:
         allow_headers=settings.CORS_ALLOWED_HEADERS.split(","),
     )
 
-    # Rate limiting
-    limiter = Limiter(key_func=get_remote_address)
-    app.state.limiter = limiter
-    app.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler)  # type: ignore
-    app.add_middleware(SlowAPIMiddleware)
-
     # Exception handlers
     @app.exception_handler(MCPError)
     async def mcp_error_handler(request: Request, exc: MCPError) -> JSONResponse:
@@ -144,6 +134,8 @@ def create_app() -> FastAPI:
     logger.info("discovery_router_registered")
 
     if settings.ENABLE_DCR_ENDPOINT:
+        # Used by RateLimitedRoute
+        app.state.dcr_rate_limiter = DCRRateLimiter(settings.DCR_RATE_LIMIT_PER_MINUTE)
         # A router's limit replaces the app's, even when it is larger
         app.include_router(
             dcr_router,
