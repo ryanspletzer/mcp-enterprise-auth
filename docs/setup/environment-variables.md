@@ -388,6 +388,10 @@ These are the client IDs of app registrations created in Entra ID for each MCP c
 - **Required**: No
 - **Default**: `10485760` (10 MB)
 - **Description**: Maximum allowed request body size in bytes.
+  A larger body is refused with `413 Content Too Large`.
+  `POST /dcr/register` needs no token, so its limit is 64 KB,
+  or this value when it is smaller.
+  The `/mcp/*` endpoints that need a token check it before they read the body.
 
 ---
 

@@ -1,12 +1,20 @@
 """Tests for JWKS cache module."""
 
+import asyncio
+import time
+from collections.abc import Iterator
 from datetime import UTC
 from typing import Any
 from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
 
-from app.auth.jwks_cache import JWKSCache
+from app.auth.jwks_cache import (
+    FAILED_FETCH_RETRY_SECONDS,
+    FORCED_REFRESH_MIN_INTERVAL_SECONDS,
+    STALE_JWKS_GRACE_SECONDS,
+    JWKSCache,
+)
 from app.config import Settings
 from app.utils.exceptions import JWKSError
 
@@ -204,3 +212,121 @@ class TestJWKSCache:
 
         assert jwks_cache.cache_age is not None
         assert jwks_cache.cache_age.total_seconds() >= 0
+
+
+@pytest.mark.unit
+@pytest.mark.jwt
+@pytest.mark.security
+class TestJWKSFetchLimits:
+    """Unverified tokens must not be able to drive outbound JWKS fetches."""
+
+    @pytest.fixture
+    def jwks_cache(self, mock_settings: Settings) -> JWKSCache:
+        """Create JWKS cache instance."""
+        return JWKSCache(mock_settings)
+
+    @pytest.fixture
+    def fetch(self, jwks_cache: JWKSCache, jwks_response: dict[str, Any]) -> Iterator[AsyncMock]:
+        """Replace the outbound fetch."""
+        with patch.object(jwks_cache, "_fetch_jwks", new_callable=AsyncMock) as mock_fetch:
+            mock_fetch.return_value = jwks_response
+            yield mock_fetch
+
+    @pytest.fixture
+    def clock(self) -> Iterator[MagicMock]:
+        """Control the clock the fetch limits read."""
+        with patch("app.auth.jwks_cache.time") as mock_time:
+            mock_time.monotonic.return_value = 1000.0
+            yield mock_time.monotonic
+
+    @staticmethod
+    def expire_ttl(jwks_cache: JWKSCache) -> None:
+        """Drop what a TTL's worth of elapsed time would drop."""
+        later = time.monotonic() + jwks_cache.cache_ttl + 1
+        jwks_cache._cache.expire(later)
+        jwks_cache._last_good.expire(later)
+
+    async def test_unknown_kids_force_one_refresh_per_interval(
+        self, jwks_cache: JWKSCache, fetch: AsyncMock, clock: MagicMock
+    ) -> None:
+        """Made-up kids share one forced refresh until the interval has passed."""
+        for i in range(10):
+            assert await jwks_cache.get_key_by_kid(f"made-up-{i}") is None
+        assert fetch.await_count == 2  # first load, then one forced refresh
+
+        clock.return_value += FORCED_REFRESH_MIN_INTERVAL_SECONDS
+        for i in range(10):
+            assert await jwks_cache.get_key_by_kid(f"made-up-{i}") is None
+        assert fetch.await_count == 3
+
+    async def test_concurrent_requests_all_see_a_rotated_key(
+        self, jwks_cache: JWKSCache, fetch: AsyncMock, jwks_response: dict[str, Any]
+    ) -> None:
+        """Requests waiting on a forced refresh use its result instead of repeating it."""
+        rotated = {"keys": [{**jwks_response["keys"][0], "kid": "rotated"}]}
+        fetch.side_effect = [jwks_response, rotated]
+
+        keys = await asyncio.gather(*(jwks_cache.get_key_by_kid("rotated") for _ in range(10)))
+
+        assert keys == [rotated["keys"][0]] * 10
+        assert fetch.await_count == 2
+
+    async def test_failed_fetch_serves_last_good_keys(
+        self,
+        jwks_cache: JWKSCache,
+        fetch: AsyncMock,
+        clock: MagicMock,
+        jwks_response: dict[str, Any],
+    ) -> None:
+        """Known keys survive an outage at TTL expiry, and retries are spaced out."""
+        await jwks_cache.get_jwks()
+        self.expire_ttl(jwks_cache)
+        fetch.side_effect = JWKSError("Failed to fetch JWKS: HTTP 503")
+
+        for _ in range(5):
+            assert await jwks_cache.get_key_by_kid("test-key-id-1") == jwks_response["keys"][0]
+            assert await jwks_cache.get_key_by_kid("made-up") is None
+        assert fetch.await_count == 2
+
+        clock.return_value += FAILED_FETCH_RETRY_SECONDS
+        fetch.side_effect = None
+        assert await jwks_cache.get_jwks() == jwks_response
+        assert fetch.await_count == 3
+        assert jwks_cache.is_cached is True
+
+    async def test_last_good_keys_expire(self, jwks_cache: JWKSCache, fetch: AsyncMock) -> None:
+        """An outage longer than the grace period fails closed."""
+        await jwks_cache.get_jwks()
+        self.expire_ttl(jwks_cache)
+        jwks_cache._last_good.expire(
+            time.monotonic() + jwks_cache.cache_ttl + STALE_JWKS_GRACE_SECONDS + 1
+        )
+        fetch.side_effect = JWKSError("Failed to fetch JWKS: HTTP 503")
+
+        with pytest.raises(JWKSError):
+            await jwks_cache.get_jwks()
+
+    async def test_failed_first_fetch_is_not_retried_at_once(
+        self, jwks_cache: JWKSCache, fetch: AsyncMock, clock: MagicMock
+    ) -> None:
+        """With no keys at all, requests fail without each one fetching."""
+        fetch.side_effect = JWKSError("Failed to fetch JWKS: HTTP 503")
+        for _ in range(5):
+            with pytest.raises(JWKSError):
+                await jwks_cache.get_key_by_kid("test-key-id-1")
+        assert fetch.await_count == 1
+
+        clock.return_value += FAILED_FETCH_RETRY_SECONDS
+        fetch.side_effect = None
+        assert await jwks_cache.get_key_by_kid("test-key-id-1") is not None
+
+    async def test_clear_cache_drops_last_good_keys(
+        self, jwks_cache: JWKSCache, fetch: AsyncMock
+    ) -> None:
+        """Cleared keys do not come back when the next fetch fails."""
+        await jwks_cache.get_jwks()
+        jwks_cache.clear_cache()
+        fetch.side_effect = JWKSError("Failed to fetch JWKS: HTTP 503")
+
+        with pytest.raises(JWKSError):
+            await jwks_cache.get_jwks()

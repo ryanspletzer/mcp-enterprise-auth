@@ -12,9 +12,9 @@ from slowapi.errors import RateLimitExceeded
 from slowapi.middleware import SlowAPIMiddleware
 from slowapi.util import get_remote_address
 
-from app.auth.middleware import AuthContext, get_auth_context
+from app.auth.middleware import AuthContext, AuthMiddleware, get_auth_context
 from app.config import get_settings
-from app.dcr import dcr_router
+from app.dcr import DCR_MAX_BODY_SIZE_BYTES, dcr_router
 from app.discovery.endpoints import router as discovery_router
 from app.mcp import mcp_router
 from app.utils.exceptions import MCPError
@@ -65,6 +65,7 @@ async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
 
     # Shutdown
     logger.info("mcp_server_shutting_down")
+    await app.state.auth_middleware.jwks_cache.close()
 
 
 # Create FastAPI app
@@ -86,7 +87,11 @@ def create_app() -> FastAPI:
         docs_url=settings.SWAGGER_UI_PATH if settings.ENABLE_SWAGGER else None,
         redoc_url="/redoc" if settings.ENABLE_SWAGGER else None,
         lifespan=lifespan,
+        max_body_size=settings.MAX_REQUEST_SIZE_BYTES,
     )
+
+    # Shared by every request (see get_auth_context); closed in lifespan
+    app.state.auth_middleware = AuthMiddleware(settings)
 
     # CORS middleware
     app.add_middleware(
@@ -139,7 +144,11 @@ def create_app() -> FastAPI:
     logger.info("discovery_router_registered")
 
     if settings.ENABLE_DCR_ENDPOINT:
-        app.include_router(dcr_router)
+        # A router's limit replaces the app's, even when it is larger
+        app.include_router(
+            dcr_router,
+            max_body_size=min(DCR_MAX_BODY_SIZE_BYTES, settings.MAX_REQUEST_SIZE_BYTES),
+        )
         logger.info("dcr_router_registered")
 
     # MCP Protocol router (always enabled)

@@ -1,9 +1,9 @@
 """DCR (Dynamic Client Registration) emulation endpoints."""
 
-from typing import Any
+from typing import Annotated, Any
 
 from fastapi import APIRouter, Depends, Header, HTTPException, Request, status
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, FailFast, Field
 from slowapi import Limiter
 from slowapi.util import get_remote_address
 
@@ -18,8 +18,17 @@ logger = get_logger(__name__)
 # Create router
 router = APIRouter(prefix="/dcr", tags=["DCR Emulation"])
 
+# Registration needs no token, so its body limit is far below MAX_REQUEST_SIZE_BYTES.
+# A registration request is normally under 2 KB.
+DCR_MAX_BODY_SIZE_BYTES = 64 * 1024
+
 # Rate limiter
 limiter = Limiter(key_func=get_remote_address)
+
+
+# Validation stops at the first bad item. With an error for every item, a 64 KB
+# request would produce an error response of several megabytes.
+StringList = Annotated[list[str], FailFast()]
 
 
 class DCRRequest(BaseModel):
@@ -28,14 +37,16 @@ class DCRRequest(BaseModel):
     Based on RFC 7591 OAuth 2.0 Dynamic Client Registration Protocol.
     """
 
-    redirect_uris: list[str] = Field(..., min_length=1, description="Redirect URIs")
+    redirect_uris: StringList = Field(..., min_length=1, description="Redirect URIs")
     client_name: str | None = Field(None, description="Client name")
     client_uri: str | None = Field(None, description="Client URI")
     logo_uri: str | None = Field(None, description="Logo URI")
     scope: str | None = Field(None, description="Requested scope")
-    contacts: list[str] | None = Field(None, description="Contact emails")
-    grant_types: list[str] | None = Field(default=["authorization_code"], description="Grant types")
-    response_types: list[str] | None = Field(default=["code"], description="Response types")
+    contacts: StringList | None = Field(None, description="Contact emails")
+    grant_types: StringList | None = Field(
+        default=["authorization_code"], description="Grant types"
+    )
+    response_types: StringList | None = Field(default=["code"], description="Response types")
 
 
 class DCRResponse(BaseModel):
