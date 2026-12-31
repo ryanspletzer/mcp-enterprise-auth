@@ -1,4 +1,4 @@
-#Requires -Version 7.0
+#Requires -Version 7.4
 #Requires -Modules Microsoft.Graph.Authentication, Microsoft.Graph.Applications
 
 <#
@@ -13,7 +13,11 @@
     - 1 Service Principal (with client secret and app role assignment)
 
     The script generates a .env file with all configuration values needed
-    to run the MCP server and client examples.
+    to run the MCP server and client examples. Only the current user can read it.
+
+    Display names are not unique in Entra ID, and any user who can register apps can choose one.
+    The script therefore reuses an existing app only if its ID is in the .env file of an earlier
+    run or in -TrustedAppId. If another app has one of the names, it stops before changing anything.
 
 .PARAMETER TenantId
     The Entra ID tenant ID. If not provided, will use the signed-in user's tenant.
@@ -27,6 +31,11 @@
 .PARAMETER AppNamePrefix
     Prefix for app registration names. Defaults to "MCP".
 
+.PARAMETER TrustedAppId
+    Application (client) IDs of existing apps that the script may reuse, such as those from an
+    earlier run whose .env file is gone. Check each app's owners, credentials and redirect URIs first:
+    the script grants the service principal full access to the MCP server.
+
 .EXAMPLE
     .\Setup-EntraIdAppRegistrations.ps1
     Creates all app registrations using interactive authentication.
@@ -39,13 +48,20 @@
     .\Setup-EntraIdAppRegistrations.ps1 -Force
     Recreates client secrets for existing apps.
 
+.EXAMPLE
+    .\Setup-EntraIdAppRegistrations.ps1 -TrustedAppId "12345678-1234-1234-1234-123456789abc"
+    Reuses an existing app that you have checked.
+
 .NOTES
     Requires Global Administrator or Application Administrator role.
     Required Microsoft Graph modules:
     - Microsoft.Graph.Authentication
     - Microsoft.Graph.Applications
 
-    Install with: Install-Module Microsoft.Graph -Scope CurrentUser
+    Install with: Install-PSResource -Name Microsoft.Graph -Scope CurrentUser
+
+    The clients do not use the device code flow, which attackers use for phishing.
+    Consider blocking it for the tenant with a Conditional Access policy.
 #>
 
 [CmdletBinding()]
@@ -60,7 +76,10 @@ param(
     [switch]$Force,
 
     [Parameter()]
-    [string]$AppNamePrefix = "MCP"
+    [string]$AppNamePrefix = "MCP",
+
+    [Parameter()]
+    [guid[]]$TrustedAppId = @()
 )
 
 # Script-level variables for scope/role IDs
@@ -68,6 +87,10 @@ $script:McpReadScopeId = $null
 $script:McpWriteScopeId = $null
 $script:McpReadAllRoleId = $null
 $script:McpReadWriteAllRoleId = $null
+
+# Apps the script may reuse, and those it created in this run
+$script:KnownAppIds = @($TrustedAppId | ForEach-Object -Process { $_.ToString() })
+$script:CreatedAppIds = @()
 
 # =============================================================================
 # Helper Functions
@@ -90,10 +113,199 @@ function Write-Status {
     Write-Host $Message -ForegroundColor $colors[$Type]
 }
 
+function Get-EnvFileAppId {
+    <#
+    .SYNOPSIS
+        Gets the app IDs that an earlier run wrote to the .env file.
+    #>
+    [CmdletBinding()]
+    param(
+        [Parameter(Mandatory)]
+        [string]$Path
+    )
+
+    if (Test-Path -LiteralPath $Path -PathType Leaf) {
+        Get-Content -LiteralPath $Path -ErrorAction Stop | ForEach-Object -Process {
+            if ($_ -match '^[A-Z_]+_CLIENT_ID=([0-9a-fA-F-]{36})\s*$') {
+                $Matches[1]
+            }
+        }
+    }
+}
+
+function Find-ApplicationByName {
+    <#
+    .SYNOPSIS
+        Finds app registrations by display name.
+    #>
+    [CmdletBinding()]
+    param(
+        [Parameter(Mandatory)]
+        [string]$DisplayName
+    )
+
+    # A failed search must stop the script, not look like "no such app"
+    $filter = "displayName eq '$($DisplayName.Replace("'", "''"))'"
+    Get-MgApplication -Filter $filter -All -ErrorAction Stop
+}
+
+function Get-KnownApplication {
+    <#
+    .SYNOPSIS
+        Gets the existing app registration with a display name, if it is one the script may reuse.
+    #>
+    [CmdletBinding()]
+    param(
+        [Parameter(Mandatory)]
+        [string]$DisplayName
+    )
+
+    $found = @(Find-ApplicationByName -DisplayName $DisplayName)
+    $known = @($found | Where-Object -FilterScript { $script:KnownAppIds -contains $_.AppId })
+
+    if ($known.Count -gt 1) {
+        throw "Several known apps are named '$DisplayName': $($known.AppId -join ', ')"
+    }
+
+    if ($found.Count -gt 0 -and $known.Count -eq 0) {
+        throw "An unknown app is named '$DisplayName': $($found.AppId -join ', ')"
+    }
+
+    $known
+}
+
+function Assert-NoUnknownApplication {
+    <#
+    .SYNOPSIS
+        Stops, with details to check, if an app the script does not know has one of the names.
+    #>
+    [CmdletBinding()]
+    param(
+        [Parameter(Mandatory)]
+        [string[]]$DisplayName
+    )
+
+    $unknown = @(
+        foreach ($name in $DisplayName) {
+            $found = @(Find-ApplicationByName -DisplayName $name)
+            if (-not ($found | Where-Object -FilterScript { $script:KnownAppIds -contains $_.AppId })) {
+                $found
+            }
+        }
+    )
+
+    if ($unknown.Count -eq 0) {
+        return
+    }
+
+    Write-Status "These apps already exist, but this script has no record of creating them:" -Type Warning
+    foreach ($app in $unknown) {
+        $owners = Get-MgApplicationOwner -ApplicationId $app.Id -All -ErrorAction Stop | ForEach-Object -Process {
+            $_.AdditionalProperties['userPrincipalName'] ?? $_.AdditionalProperties['displayName'] ?? $_.Id
+        }
+        $details = [ordered]@{
+            "App ID"             = $app.AppId
+            "Created"            = $app.CreatedDateTime
+            "Owners"             = $owners
+            "Secrets"            = $app.PasswordCredentials.Count
+            "Certificates"       = $app.KeyCredentials.Count
+            "Redirect URIs"      = @($app.PublicClient.RedirectUris; $app.Web.RedirectUris; $app.Spa.RedirectUris)
+            "Audience"           = $app.SignInAudience
+            "Pre-authorized for" = $app.Api.PreAuthorizedApplications.AppId
+        }
+
+        Write-Host ""
+        Write-Host "  $($app.DisplayName)"
+        foreach ($label in $details.Keys) {
+            $value = @($details[$label] | Where-Object -FilterScript { $null -ne $_ }) -join ", "
+            # Whoever registered the app chose these values, so replace control characters
+            Write-Host "    ${label}: $($value -replace '\p{C}', '?')"
+        }
+    }
+
+    Write-Host ""
+    throw (
+        "Nothing was changed. Another user may have registered these apps to get access to the MCP server. " +
+        "If you have checked that they are yours, run the script again with -TrustedAppId " +
+        "$($unknown.AppId -join ','). Otherwise, choose another -AppNamePrefix."
+    )
+}
+
+function Register-CreatedApplication {
+    <#
+    .SYNOPSIS
+        Remembers an app created in this run.
+    #>
+    [CmdletBinding()]
+    param(
+        [Parameter(Mandatory)]
+        [string]$AppId
+    )
+
+    $script:KnownAppIds += $AppId
+    $script:CreatedAppIds += $AppId
+}
+
+function Write-PrivateFile {
+    <#
+    .SYNOPSIS
+        Writes a text file that only the current user can read, replacing an existing one.
+    #>
+    [CmdletBinding()]
+    param(
+        [Parameter(Mandatory)]
+        [string]$Path,
+
+        [Parameter(Mandatory)]
+        [string]$Value
+    )
+
+    # The content goes to a new file that is private from the start. An existing file could
+    # have looser permissions, or be open in another user's process.
+    $fullPath = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($Path)
+    $newPath = "$fullPath.$([guid]::NewGuid().ToString('N')).tmp"
+
+    try {
+        if ($IsWindows) {
+            $user = [System.Security.Principal.WindowsIdentity]::GetCurrent().User
+            $security = [System.Security.AccessControl.FileSecurity]::new()
+            $security.SetAccessRuleProtection($true, $false)
+            $security.AddAccessRule(
+                [System.Security.AccessControl.FileSystemAccessRule]::new($user, "FullControl", "Allow")
+            )
+            $stream = [System.IO.FileSystemAclExtensions]::Create(
+                [System.IO.FileInfo]::new($newPath), "CreateNew", "FullControl", "None", 4096, "None", $security
+            )
+        }
+        else {
+            $options = [System.IO.FileStreamOptions]::new()
+            $options.Mode = "CreateNew"
+            $options.Access = "Write"
+            $options.UnixCreateMode = "UserRead, UserWrite"
+            $stream = [System.IO.FileStream]::new($newPath, $options)
+        }
+
+        $writer = [System.IO.StreamWriter]::new($stream)
+        try {
+            $writer.WriteLine($Value)
+        }
+        finally {
+            $writer.Dispose()
+        }
+
+        Move-Item -LiteralPath $newPath -Destination $fullPath -Force -ErrorAction Stop
+    }
+    finally {
+        if (Test-Path -LiteralPath $newPath) {
+            Remove-Item -LiteralPath $newPath -Force
+        }
+    }
+}
+
 function Get-OrCreateApplication {
     <#
     .SYNOPSIS
-        Gets an existing app registration or creates a new one.
+        Gets an existing app registration that the script may reuse, or creates a new one.
     #>
     [CmdletBinding()]
     param(
@@ -104,20 +316,20 @@ function Get-OrCreateApplication {
         [hashtable]$AppDefinition
     )
 
-    # Search for existing app by displayName
-    $existingApps = Get-MgApplication -Filter "displayName eq '$DisplayName'" -ErrorAction SilentlyContinue
+    $existingApp = Get-KnownApplication -DisplayName $DisplayName
 
-    if ($existingApps -and $existingApps.Count -gt 0) {
+    if ($existingApp) {
         Write-Status "Found existing app: $DisplayName" -Type Warning
         return @{
-            Application = $existingApps[0]
+            Application = $existingApp
             Created     = $false
         }
     }
 
     # Create new application
     Write-Status "Creating app: $DisplayName" -Type Info
-    $newApp = New-MgApplication @AppDefinition
+    $newApp = New-MgApplication @AppDefinition -ErrorAction Stop
+    Register-CreatedApplication -AppId $newApp.AppId
 
     Write-Status "Created app: $DisplayName (AppId: $($newApp.AppId))" -Type Success
     return @{
@@ -198,7 +410,7 @@ function New-McpServerResource {
     $readWriteAllRoleId = [Guid]::NewGuid().ToString()
 
     # Check if app already exists
-    $existingApp = Get-MgApplication -Filter "displayName eq '$displayName'" -ErrorAction SilentlyContinue
+    $existingApp = Get-KnownApplication -DisplayName $displayName
     if ($existingApp) {
         Write-Status "Found existing app: $displayName" -Type Warning
 
@@ -291,7 +503,9 @@ function New-McpServerResource {
         Oauth2PermissionScopes      = $oauth2PermissionScopes
         RequestedAccessTokenVersion = 2
     } `
-        -AppRoles $appRoles
+        -AppRoles $appRoles `
+        -ErrorAction Stop
+    Register-CreatedApplication -AppId $app.AppId
 
     Write-Status "Created app: $displayName (AppId: $($app.AppId))" -Type Success
 
@@ -327,7 +541,9 @@ function New-PublicMcpClient {
         PublicClient             = @{
             RedirectUris = $RedirectUris
         }
-        IsFallbackPublicClient   = $true
+        # Off, because it would allow the device code and password flows.
+        # Authorization code with PKCE needs only the redirect URIs above.
+        IsFallbackPublicClient   = $false
         RequiredResourceAccess   = @(
             @{
                 ResourceAppId  = $McpServerAppId
@@ -345,7 +561,15 @@ function New-PublicMcpClient {
         )
     }
 
-    return Get-OrCreateApplication -DisplayName $DisplayName -AppDefinition $appDefinition
+    $result = Get-OrCreateApplication -DisplayName $DisplayName -AppDefinition $appDefinition
+
+    # Earlier versions of this script turned it on
+    if ($result.Application.IsFallbackPublicClient) {
+        Write-Status "Turning off device code and password sign-in for: $DisplayName" -Type Info
+        Update-MgApplication -ApplicationId $result.Application.Id -IsFallbackPublicClient:$false -ErrorAction Stop
+    }
+
+    return $result
 }
 
 function New-ConfidentialMcpClient {
@@ -614,7 +838,7 @@ SWAGGER_UI_PATH=/docs
 ENABLE_MOCK_AUTH=false
 "@
 
-    Set-Content -Path $OutputPath -Value $envContent -Encoding UTF8
+    Write-PrivateFile -Path $OutputPath -Value $envContent
     Write-Status "Environment file written to: $OutputPath" -Type Success
 }
 
@@ -656,6 +880,14 @@ try {
     $TenantId = $context.TenantId
     Write-Status "Connected to tenant: $TenantId" -Type Success
     Write-Host ""
+
+    # Check every name before creating anything
+    $script:KnownAppIds += @(Get-EnvFileAppId -Path $OutputEnvFile)
+    $appNames = @(
+        "Server Resource", "VS Code Client", "Claude Desktop Client", "Claude Code Client", "ChatGPT Client",
+        "Generic Client", "Confidential Client", "Service Principal Client"
+    )
+    Assert-NoUnknownApplication -DisplayName @($appNames | ForEach-Object -Process { "$AppNamePrefix $_" })
 
     # Step 2: Create MCP Server Resource (must be first)
     Write-Host "--- Creating MCP Server Resource API ---" -ForegroundColor Cyan
@@ -768,6 +1000,10 @@ try {
 catch {
     Write-Status "Script failed: $_" -Type Error
     Write-Host $_.ScriptStackTrace -ForegroundColor Red
+    if ($script:CreatedAppIds) {
+        Write-Status "Some apps were created. To continue with them, run the script again with:" -Type Warning
+        Write-Status "  -TrustedAppId $($script:CreatedAppIds -join ',')" -Type Warning
+    }
     throw
 }
 finally {
