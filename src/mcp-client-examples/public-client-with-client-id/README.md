@@ -225,6 +225,7 @@ docker run --rm \
   -e CLIENT_ID=your-client-id \
   -e TENANT_ID=your-tenant-id \
   -e MCP_SERVER_URL=http://host.docker.internal:8000 \
+  -e MCP_SERVER_ALLOW_HTTP=true \
   -e REDIRECT_URI=http://localhost:8080/callback \
   -p 8080:8080 \
   mcp-client-with-creds
@@ -272,6 +273,13 @@ except Exception as e:
 
 ## Troubleshooting
 
+### "MCP_SERVER_URL must use https"
+
+The client sends its access token to this server, so it refuses `http` unless the server is on this machine.
+
+- Use the server's `https` address
+- On a network you trust, such as a local Docker network, set `MCP_SERVER_ALLOW_HTTP=true`
+
 ### "Invalid redirect_uri"
 
 Ensure the redirect URI in `.env` **exactly matches** the one registered in Entra ID:
@@ -286,13 +294,12 @@ Ensure the redirect URI in `.env` **exactly matches** the one registered in Entr
 - Check that the app registration exists in the specified tenant
 - Ensure the app is configured as a public client
 
-### "State parameter mismatch"
+### "No valid OAuth callback was received in time"
 
-This indicates a possible CSRF attack or callback handling issue:
+The client ignores callbacks without the state value of the current sign-in, and stops waiting after five minutes.
 
-- Check that the callback server is running
-- Verify no proxy is modifying the callback URL
-- Ensure browser cookies are enabled
+- Start the client again, and finish the sign-in in the browser window it opens
+- Do not reuse a sign-in page from an earlier run
 
 ### "Token exchange failed: invalid_grant"
 

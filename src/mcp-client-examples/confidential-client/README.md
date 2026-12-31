@@ -230,6 +230,7 @@ docker run --rm \
   -e CLIENT_SECRET=your-client-secret \
   -e TENANT_ID=your-tenant-id \
   -e MCP_SERVER_URL=http://host.docker.internal:8000 \
+  -e MCP_SERVER_ALLOW_HTTP=true \
   -e REDIRECT_URI=http://localhost:8080/callback \
   -p 8080:8080 \
   mcp-confidential-client
@@ -306,6 +307,13 @@ if days_until_expiry < 30:
 ```
 
 ## Troubleshooting
+
+### "MCP_SERVER_URL must use https"
+
+The client sends its access token to this server, so it refuses `http` unless the server is on this machine.
+
+- Use the server's `https` address
+- On a network you trust, such as a local Docker network, set `MCP_SERVER_ALLOW_HTTP=true`
 
 ### "Invalid client_secret"
 

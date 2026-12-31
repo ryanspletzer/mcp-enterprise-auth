@@ -241,6 +241,7 @@ docker run --rm \
   -e CLIENT_SECRET=your-client-secret \
   -e TENANT_ID=your-tenant-id \
   -e MCP_SERVER_URL=http://host.docker.internal:8000 \
+  -e MCP_SERVER_ALLOW_HTTP=true \
   mcp-service-principal
 ```
 
@@ -386,6 +387,13 @@ token = app.acquire_token_for_client(scopes=[SCOPE])
 ```
 
 ## Troubleshooting
+
+### "MCP_SERVER_URL must use https"
+
+The client sends its access token to this server, so it refuses `http` unless the server is on this machine.
+
+- Use the server's `https` address
+- On a network you trust, such as a local Docker network, set `MCP_SERVER_ALLOW_HTTP=true`
 
 ### "Insufficient privileges"
 
