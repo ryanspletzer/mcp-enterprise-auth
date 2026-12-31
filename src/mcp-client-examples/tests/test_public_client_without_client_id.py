@@ -173,9 +173,11 @@ AUTHORIZE = "/oauth2/v2.0/authorize"
 TOKEN = "/oauth2/v2.0/token"
 
 
-async def register(client: Any, authorization_endpoint: Any, token_endpoint: Any) -> None:
+async def register(
+    client: Any, authorization_endpoint: Any, token_endpoint: Any, status_code: int = 201
+) -> None:
     """Register against a server that names the given endpoints."""
-    reply = MagicMock(status_code=200)
+    reply = MagicMock(status_code=status_code)
     reply.json.return_value = {
         "client_id": "some-client-id",
         "authorization_endpoint": authorization_endpoint,
@@ -214,6 +216,18 @@ async def test_dcr_accepts_trusted_endpoints(
 
     assert client.authorization_endpoint == named + AUTHORIZE
     assert client.token_endpoint == named + TOKEN
+
+
+@pytest.mark.asyncio
+@pytest.mark.integration
+@pytest.mark.parametrize("status_code", [200, 201])
+async def test_dcr_accepts_success_status(MCPPublicClient: type[Any], status_code: int) -> None:
+    """The MCP server answers 201 Created; other servers may answer 200."""
+    client = MCPPublicClient(mcp_server_url=LOCAL_SERVER)
+
+    await register(client, f"{ENTRA}/t{AUTHORIZE}", f"{ENTRA}/t{TOKEN}", status_code)
+
+    assert client.client_id == "some-client-id"
 
 
 @pytest.mark.asyncio

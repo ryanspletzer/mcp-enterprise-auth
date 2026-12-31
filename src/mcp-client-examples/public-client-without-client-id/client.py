@@ -198,7 +198,7 @@ class MCPPublicClient:
                 headers={"User-Agent": self.user_agent},
             )
 
-            if response.status_code != 200:
+            if response.status_code not in (200, 201):
                 logger.error(
                     "dcr_registration_failed",
                     status_code=response.status_code,
